@@ -1,0 +1,407 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="User.master.cs" Inherits="RentalStay.User" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Rentstay</title>
+
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #196f3d;
+            --primary-dark: #145a32;
+            --primary-soft: #eafaf1;
+            --dark: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg-body: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--dark);
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            background: #ffffff;
+            padding: 16px 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--primary);
+        }
+
+        .brand-logo i {
+            font-size: 26px;
+        }
+
+        .brand-logo h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #145a32;
+            line-height: 1;
+        }
+
+        .brand-logo p {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 28px;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-menu a:hover {
+            color: var(--primary);
+        }
+
+        /* Right Nav */
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .nav-icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #475569;
+            font-size: 17px;
+            position: relative;
+        }
+
+        /* User Profile Dropdown Styles */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        .profile-trigger:hover {
+            background: #f1f5f9;
+        }
+
+        .profile-avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #196f3d;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            text-transform: uppercase;
+            border: 1.5px solid var(--border);
+        }
+
+        .profile-img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--border);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            background: #ffffff;
+            min-width: 170px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 8px 0;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8fafc;
+            color: var(--primary);
+        }
+
+        .dropdown-item i {
+            font-size: 14px;
+            width: 16px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #f1f5f9;
+            margin: 6px 0;
+        }
+
+        .text-danger-custom {
+            color: #ef4444 !important;
+        }
+
+        .text-danger-custom:hover {
+            background: #fef2f2 !important;
+        }
+
+        .btn-auth-link {
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 8px;
+        }
+
+        .btn-auth-login {
+            color: var(--primary);
+        }
+
+        .btn-auth-reg {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: #f8fafc;
+            padding: 50px 80px 20px 80px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-col h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #1e293b;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.2s;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary);
+        }
+
+        .copyright-bar {
+            text-align: center;
+            padding-top: 25px;
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Top Navigation -->
+        <nav class="navbar">
+            <a href="UserDashboard.aspx" class="brand-logo">
+                <i class="fa-solid fa-house"></i>
+                <div>
+                    <h2>Rentstay</h2>
+                    <p>Find Your Perfect Room</p>
+                </div>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="UserDashboard.aspx">Home</a></li>
+                <li><a href="RoomListing.aspx">Browse Rooms</a></li>
+                <li><a href="MyBookings.aspx">Booking</a></li>
+                <li><a href="Contact.aspx">Contact</a></li>
+            </ul>
+
+            <div class="nav-right">
+                <!-- Logged In Panel with Dropdown -->
+                <asp:Panel ID="pnlLoggedIn" runat="server" Visible="false" CssClass="nav-right">
+                    <button type="button" class="nav-icon-btn" title="Saved"><i class="fa-regular fa-heart"></i></button>
+                    <button type="button" class="nav-icon-btn" title="Notifications"><i class="fa-regular fa-bell"></i></button>
+                    
+                    <div class="user-dropdown">
+                        <button type="button" class="profile-trigger" id="profileDropdownBtn" onclick="toggleDropdown(event)">
+                            <asp:Image ID="imgUserProfile" runat="server" CssClass="profile-img" Visible="false" />
+                            
+                            <asp:Panel ID="pnlAvatarLetter" runat="server" CssClass="profile-avatar-circle" Visible="false">
+                                <asp:Label ID="lblAvatarInitial" runat="server"></asp:Label>
+                            </asp:Panel>
+
+                            <asp:Label ID="lblUserName" runat="server" Style="font-size: 14px; font-weight: 600; color: #1e293b;"></asp:Label>
+                            <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #64748b;"></i>
+                        </button>
+
+                        <div class="dropdown-menu" id="profileMenu">
+                            <a href="Profile.aspx" class="dropdown-item">
+                                <i class="fa-regular fa-user"></i> My Profile
+                            </a>
+                            <a href="MyBookings.aspx" class="dropdown-item">
+                                <i class="fa-regular fa-calendar-check"></i> My Bookings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <asp:LinkButton ID="btnLogout" runat="server" CssClass="dropdown-item text-danger-custom"
+                                OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                            </asp:LinkButton>
+                        </div>
+                    </div>
+                </asp:Panel>
+
+                <!-- Guest Panel (When Not Logged In) -->
+                <asp:Panel ID="pnlGuest" runat="server" Visible="true" CssClass="nav-right">
+                    <a href="Login.aspx" class="btn-auth-link btn-auth-login">Login</a>
+                    <a href="Register.aspx" class="btn-auth-link btn-auth-reg">Register</a>
+                </asp:Panel>
+            </div>
+        </nav>
+
+        <!-- Body Main Content -->
+        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+        </asp:ContentPlaceHolder>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="brand-logo" style="margin-bottom: 12px;">
+                        <i class="fa-solid fa-house"></i>
+                        <div>
+                            <h2>Rentstay</h2>
+                            <p>Find your perfect room.</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 13px; color: var(--muted); line-height: 1.5;">Your trusted platform to find verified rooms, PGs and more.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>For Users</h4>
+                    <ul>
+                        <li><a href="RoomListing.aspx">Browse Rooms</a></li>
+                        <li><a href="#">How It Works</a></li>
+                        <li><a href="Contact.aspx">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>For Owners</h4>
+                    <ul>
+                        <li><a href="Register.aspx">List Your Property</a></li>
+                        <li><a href="#">Owner Guide</a></li>
+                        <li><a href="#">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright-bar">
+                2026 Rentstay. All rights reserved.
+            </div>
+        </footer>
+    </form>
+
+    <script>
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            var menu = document.getElementById("profileMenu");
+            menu.classList.toggle("show");
+        }
+
+        window.addEventListener("click", function (e) {
+            var menu = document.getElementById("profileMenu");
+            if (menu && menu.classList.contains("show")) {
+                menu.classList.remove("show");
+            }
+        });
+    </script>
+</body>
+</html>

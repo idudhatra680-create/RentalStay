@@ -1,0 +1,234 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Auth.master.cs" Inherits="RentalStay.Auth" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Rentstay</title>
+
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary-green: #236c39;
+            --primary-hover: #1b532c;
+            --light-green-bg: #eaf6ee;
+            --dark-text: #191c1f;
+            --muted-text: #6b7280;
+            --border-color: #d1d5db;
+            --page-bg: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--page-bg);
+            color: var(--dark-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .site-nav {
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 80px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #1a4d2e;
+        }
+
+        .brand-logo i {
+            font-size: 26px;
+            color: var(--primary-green);
+        }
+
+        .brand-logo div h2 {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #193f25;
+        }
+
+        .brand-logo div p {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-green);
+        }
+
+        /* Main Center Wrapper */
+        .page-content-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: #f1f5f9;
+            padding: 40px 80px 20px 80px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-col h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary-green);
+        }
+
+        .footer-brand p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 12px;
+            line-height: 1.5;
+            max-width: 250px;
+        }
+
+        .copyright-bar {
+            text-align: center;
+            padding-top: 25px;
+            margin-top: 30px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Header -->
+        <nav class="site-nav">
+            <a href="Login.aspx" class="brand-logo">
+                <i class="fa-solid fa-house"></i>
+                <div>
+                    <h2>Rentstay</h2>
+                    <p>Find Your Perfect Room</p>
+                </div>
+            </a>
+            <ul class="nav-links">
+                <li><a href="UserDashboard.aspx">Home</a></li>
+                <li><a href="#">Browse Rooms</a></li>
+                <li><a href="#">Booking</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+
+        <!-- Dynamic Content Section -->
+        <div class="page-content-wrapper">
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+            </asp:ContentPlaceHolder>
+        </div>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <div class="footer-grid">
+                <div class="footer-col footer-brand">
+                    <div class="brand-logo">
+                        <i class="fa-solid fa-house"></i>
+                        <div>
+                            <h2>Rentstay</h2>
+                            <p>Find your perfect room.</p>
+                        </div>
+                    </div>
+                    <p>Your trusted platform to find verified rooms, PGs and more.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>For Users</h4>
+                    <ul>
+                        <li><a href="#">Browse Rooms</a></li>
+                        <li><a href="#">How It Works</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>For Owners</h4>
+                    <ul>
+                        <li><a href="#">List Your Property</a></li>
+                        <li><a href="#">Owner Guide</a></li>
+                        <li><a href="#">Support</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright-bar">
+                2026 Rentstay. All rights reserved.
+            </div>
+        </footer>
+    </form>
+</body>
+</html>

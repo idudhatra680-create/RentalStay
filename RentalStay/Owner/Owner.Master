@@ -1,0 +1,323 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Owner.master.cs" Inherits="RentalStay.Owner.OwnerMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Rentstay Owner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #196f3d;
+            --primary-dark: #145a32;
+            --primary-light: #eafaf1;
+            --dark: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg-body: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--dark);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        form#form1 {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Fixed Sidebar */
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: #ffffff;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--primary);
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .sidebar-brand i {
+            font-size: 26px;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: #145a32;
+            line-height: 1.1;
+        }
+
+        .sidebar-brand p {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f1f5f9;
+            color: var(--dark);
+        }
+
+        .sidebar-menu a.active {
+            background-color: #eafaf1 !important;
+            color: #196f3d !important;
+            font-weight: 700;
+        }
+
+        .sidebar-menu a i {
+            font-size: 15px;
+            width: 18px;
+        }
+
+        .sidebar-bottom {
+            padding: 16px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .btn-sidebar-logout {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ef4444;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            padding: 8px;
+        }
+
+        /* Main Content Wrapper - Exactly aligned */
+        .main-wrapper {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-body);
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            background: #ffffff;
+            height: 70px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 40px;
+            gap: 22px;
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .owner-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .owner-info {
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .owner-info .name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .owner-info .role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .owner-avatar-img {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            display: block;
+        }
+
+        .owner-avatar-initial {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .content-area {
+            padding: 32px 40px 60px 40px;
+            width: 100%;
+            flex: 1;
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div>
+                <a href='<%= ResolveUrl("~/Owner/OwnerDashboard.aspx") %>' class="sidebar-brand">
+                    <i class="fa-solid fa-house"></i>
+                    <div>
+                        <h2>Rentstay</h2>
+                        <p>Find Your Perfect Room</p>
+                    </div>
+                </a>
+
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href='<%= ResolveUrl("~/Owner/OwnerDashboard.aspx") %>' class='<%= IsActivePage("OwnerDashboard.aspx") %>'>
+                            <i class="fa-solid fa-house"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href='<%= ResolveUrl("~/Owner/MyRooms.aspx") %>' class='<%= IsActivePage("MyRooms.aspx") %>'>
+                            <i class="fa-solid fa-bed"></i> My Rooms
+                        </a>
+                    </li>
+                    <li>
+                        <a href='<%= ResolveUrl("~/Owner/AddRoom.aspx") %>' class='<%= IsActivePage("AddRoom.aspx") %>'>
+                            <i class="fa-solid fa-circle-plus"></i> Add New Room
+                        </a>
+                    </li>
+                    <li>
+                        <a href='<%= ResolveUrl("~/Owner/EditRoom.aspx") %>' class='<%= IsActivePage("EditRoom.aspx") %>'>
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Room
+                        </a>
+                    </li>
+                    <li>
+                        <a href='<%= ResolveUrl("~/Owner/RentalRequests.aspx") %>' class='<%= IsActivePage("RentalRequests.aspx") %>'>
+                            <i class="fa-solid fa-clipboard-list"></i> Rental Requests
+                        </a>
+                    </li>
+                    <li>
+                        <a href='<%= ResolveUrl("~/Owner/ManageBookings.aspx") %>' class='<%= IsActivePage("ManageBookings.aspx") %>'>
+                            <i class="fa-regular fa-calendar-check"></i> Manage Bookings
+                        </a>
+                    </li>
+                    <li>
+                        <a href='<%= ResolveUrl("~/Profile.aspx") %>' class='<%= IsActivePage("Profile.aspx") %>'>
+                            <i class="fa-regular fa-user"></i> Profile Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-bottom">
+                <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn-sidebar-logout" OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </asp:LinkButton>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-navbar">
+                <i class="fa-regular fa-bell nav-icon"></i>
+                <i class="fa-regular fa-circle-question nav-icon"></i>
+
+                <div class="owner-profile-btn">
+                    <div class="owner-info">
+                        <div class="name"><asp:Label ID="lblOwnerName" runat="server" Text="Owner"></asp:Label></div>
+                        <div class="role">Owner</div>
+                    </div>
+                    
+                    <!-- Profile Photo or Initial -->
+                    <asp:Image ID="imgOwnerPhoto" runat="server" CssClass="owner-avatar-img" Visible="false" />
+                    <asp:Panel ID="pnlInitialAvatar" runat="server" CssClass="owner-avatar-initial" Visible="true">
+                        <asp:Label ID="lblInitial" runat="server" Text="O"></asp:Label>
+                    </asp:Panel>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                </asp:ContentPlaceHolder>
+            </main>
+        </div>
+    </form>
+</body>
+</html>
