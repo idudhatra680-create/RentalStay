@@ -8,6 +8,7 @@
             padding: 0 20px;
         }
 
+
         .breadcrumb-nav {
             font-size: 13px;
             color: #64748b;
