@@ -3,523 +3,335 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .details-container {
-            max-width: 1200px;
-            margin: 24px auto 60px auto;
+            max-width: 1140px;
+            margin: 36px auto 60px auto;
             padding: 0 20px;
         }
 
-        /* Breadcrumb */
-        .breadcrumb-nav {
-            font-size: 13px;
-            color: #64748b;
-            margin-bottom: 24px;
-            display: flex;
+        .back-link {
+            display: inline-flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .breadcrumb-nav a {
-            color: #64748b;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
             text-decoration: none;
+            margin-bottom: 20px;
         }
 
-        .breadcrumb-nav a:hover {
-            color: var(--primary);
+        .back-link:hover {
+            color: var(--primary, #196f3d);
         }
 
-        .breadcrumb-nav span.current {
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        /* Two-Column Grid Layout */
-        .details-layout {
+        .details-grid {
             display: grid;
-            grid-template-columns: 1.6fr 1fr;
-            gap: 36px;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 28px;
             align-items: start;
         }
 
-        /* Left Side */
-        .room-hero-img-box {
+        .main-card, .booking-sidebar {
+            background: #ffffff;
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+        }
+
+        .hero-image-box {
             position: relative;
             width: 100%;
             height: 380px;
-            border-radius: 20px;
-            overflow: hidden;
-            margin-bottom: 36px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            background: #f1f5f9;
         }
 
-        .room-hero-img-box img {
+        .hero-image-box img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .badge-status-avail {
+        .type-pill {
             position: absolute;
-            top: 18px;
-            left: 18px;
-            background: #196f3d;
+            top: 16px;
+            left: 16px;
+            background: rgba(15, 23, 42, 0.85);
             color: #ffffff;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
             padding: 6px 14px;
-            border-radius: 20px;
+            border-radius: 8px;
         }
 
-        .section-block {
-            margin-bottom: 36px;
-        }
-
-        .section-block h3 {
-            font-size: 18px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 12px;
-        }
-
-        .section-block p {
-            font-size: 13px;
-            color: #64748b;
-            line-height: 1.7;
-        }
-
-        /* Facilities Grid */
-        .facilities-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-top: 14px;
-        }
-
-        .facility-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .verified-pill {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #dcfce7;
+            color: #166534;
             font-size: 12px;
-            font-weight: 600;
-            color: #475569;
-        }
-
-        .facility-item i {
-            color: #64748b;
-            font-size: 14px;
-            width: 18px;
-            text-align: center;
-        }
-
-        /* Location Card */
-        .location-card-box {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            gap: 20px;
-            margin-top: 14px;
-        }
-
-        .map-dummy-box {
-            width: 140px;
-            min-width: 140px;
-            height: 110px;
-            background: #e2e8f0;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-            font-size: 26px;
-        }
-
-        .location-info h4 {
-            font-size: 14px;
             font-weight: 700;
-            color: #1e293b;
+            padding: 6px 12px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .main-body {
+            padding: 28px 32px;
+        }
+
+        .room-heading {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
             margin-bottom: 8px;
         }
 
-        .location-info ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .location-info ul li {
-            font-size: 12px;
+        .room-address {
+            font-size: 14px;
             color: #64748b;
-            margin-bottom: 4px;
+            margin-bottom: 22px;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
-        .location-info ul li::before {
-            content: "•";
-            color: #94a3b8;
-            font-size: 14px;
+        .section-divider {
+            height: 1px;
+            background: #f1f5f9;
+            margin: 22px 0;
         }
 
-        /* Right Sticky Side: Pricing & Request Card */
-        .booking-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 28px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
-            margin-bottom: 24px;
-        }
-
-        .tag-room-category {
-            display: inline-block;
-            background: #eafaf1;
-            color: #196f3d;
-            font-size: 11px;
+        .sub-title {
+            font-size: 16px;
             font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 6px;
+            color: #0f172a;
             margin-bottom: 12px;
         }
 
-        .booking-card h2 {
-            font-size: 22px;
-            font-weight: 800;
-            color: #0f172a;
-            line-height: 1.25;
+        .description-text {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        .amenities-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .amenity-chip {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Right Sidebar */
+        .booking-sidebar {
+            padding: 28px;
+            position: sticky;
+            top: 95px;
+        }
+
+        .price-header {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
             margin-bottom: 6px;
         }
 
-        .booking-location {
-            font-size: 12px;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 20px;
-        }
-
-        .price-section-box {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            margin-bottom: 20px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .price-val {
+        .price-amount {
             font-size: 28px;
             font-weight: 800;
-            color: #0f172a;
+            color: var(--primary, #196f3d);
         }
 
         .price-period {
             font-size: 13px;
+            font-weight: 600;
             color: #64748b;
         }
 
-        .tag-maintenance {
-            font-size: 10px;
-            background: #f1f5f9;
-            color: #475569;
-            padding: 3px 8px;
-            border-radius: 6px;
-            margin-left: auto;
+        .deposit-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 20px;
         }
 
-        .spec-grid-mini {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 24px;
+        .owner-box {
             background: #f8fafc;
-            padding: 14px;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 22px;
         }
 
-        .spec-item-mini {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: #475569;
-            font-weight: 600;
-        }
-
-        .spec-item-mini i {
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .action-sub-heading {
-            font-size: 13px;
-            font-weight: 700;
-            color: #1e293b;
-            margin-bottom: 4px;
-        }
-
-        .action-sub-text {
+        .owner-label {
             font-size: 11px;
-            color: #64748b;
-            margin-bottom: 16px;
-        }
-
-        .btn-request-book {
-            width: 100%;
-            background: #196f3d;
-            color: #ffffff;
-            border: none;
-            padding: 13px;
-            border-radius: 10px;
-            font-size: 14px;
             font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background 0.2s;
-            margin-bottom: 10px;
-        }
-
-        .btn-request-book:hover {
-            background: #145a32;
-        }
-
-        .btn-contact-owner {
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            color: #334155;
-            padding: 11px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background 0.2s;
-        }
-
-        .btn-contact-owner:hover {
-            background: #f8fafc;
-        }
-
-        .no-payment-note {
-            text-align: center;
-            font-size: 11px;
+            text-transform: uppercase;
             color: #94a3b8;
-            margin-top: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            margin-bottom: 6px;
         }
 
-        /* Owner Details Card */
-        .owner-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
-        }
-
-        .owner-card h3 {
+        .owner-name {
             font-size: 15px;
             font-weight: 700;
             color: #0f172a;
-            margin-bottom: 16px;
+            margin-bottom: 4px;
         }
 
-        .owner-profile-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .owner-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .owner-meta h4 {
-            font-size: 14px;
-            font-weight: 700;
-            color: #1e293b;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .badge-verified {
-            color: #10b981;
+        .owner-contact {
             font-size: 13px;
-        }
-
-        .owner-meta p {
-            font-size: 11px;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-
-        .owner-contact-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 14px;
-            border-top: 1px solid #f1f5f9;
-        }
-
-        .contact-item-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 12px;
             color: #475569;
         }
 
-        .contact-item-row i {
-            color: #94a3b8;
+        .btn-book-now {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: var(--primary, #196f3d);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 13px 20px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            transition: background 0.2s;
+        }
+
+        .btn-book-now:hover {
+            background: var(--primary-dark, #145a32);
+        }
+
+        .btn-save-room {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
             font-size: 14px;
-            width: 16px;
+            font-weight: 600;
+            padding: 11px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-save-room:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .alert-msg {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #eafaf1;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            .booking-sidebar {
+                position: static;
+            }
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="details-container">
-        
-        <!-- Breadcrumb Navigation -->
-        <nav class="breadcrumb-nav">
-            <a href="UserDashboard.aspx">Home</a>
-            <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
-            <a href="RoomListing.aspx">Browse Rooms</a>
-            <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
-            <span class="current">Room Details</span>
-        </nav>
+        <a href="RoomListing.aspx" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Browse Rooms
+        </a>
 
-        <div class="details-layout">
-            
-            <!-- Left Side Details Section -->
-            <div>
-                <!-- Hero Room Image -->
-                <div class="room-hero-img-box">
-                    <asp:Image ID="imgMainRoom" runat="server" />
-                    <span class="badge-status-avail">Available</span>
+        <div class="details-grid">
+            <!-- Left Main Property Details -->
+            <div class="main-card">
+                <div class="hero-image-box">
+                    <asp:Image ID="imgRoom" runat="server" ImageUrl="~/Images/default-room.jpg" AlternateText="Room Photo" />
+                    <span class="type-pill"><asp:Label ID="lblRoomType" runat="server" Text="Private Room"></asp:Label></span>
+                    <span class="verified-pill"><i class="fa-solid fa-circle-check"></i> Verified Property</span>
                 </div>
 
-                <!-- About this Room -->
-                <div class="section-block">
-                    <h3>About this Room</h3>
-                    <p id="pDescription" runat="server">
-                        Spacious and well-ventilated single room in a premium locality. Perfect for working professionals looking for a comfortable and convenient stay. The room comes with a bed, wardrobe, study table, and chair. Attached balcony with a great view.
-                    </p>
-                </div>
-
-                <!-- Facilities Grid -->
-                <div class="section-block">
-                    <h3>Facilities</h3>
-                    <div class="facilities-grid">
-                        <div class="facility-item"><i class="fa-solid fa-wifi"></i> Wi-Fi</div>
-                        <div class="facility-item"><i class="fa-solid fa-bolt"></i> Power Backup</div>
-                        <div class="facility-item"><i class="fa-solid fa-droplet"></i> Water Supply</div>
-                        <div class="facility-item"><i class="fa-solid fa-soap"></i> Washing Machine</div>
-                        <div class="facility-item"><i class="fa-solid fa-utensils"></i> Kitchen Access</div>
-                        <div class="facility-item"><i class="fa-solid fa-fire"></i> Geyser</div>
-                        <div class="facility-item"><i class="fa-solid fa-door-closed"></i> Wardrobe</div>
-                        <div class="facility-item"><i class="fa-solid fa-desktop"></i> Study Table</div>
-                        <div class="facility-item"><i class="fa-solid fa-square-parking"></i> Parking</div>
-                        <div class="facility-item"><i class="fa-solid fa-shield-halved"></i> 24/7 Security</div>
+                <div class="main-body">
+                    <h1 class="room-heading"><asp:Label ID="lblTitle" runat="server" Text="Room Title"></asp:Label></h1>
+                    <div class="room-address">
+                        <i class="fa-solid fa-location-dot" style="color: #196f3d;"></i>
+                        <asp:Label ID="lblFullAddress" runat="server" Text="Address, City"></asp:Label>
                     </div>
-                </div>
 
-                <!-- Location Information -->
-                <div class="section-block">
-                    <h3>Location</h3>
-                    <div class="location-card-box">
-                        <div class="map-dummy-box">
-                            <i class="fa-solid fa-location-dot"></i>
-                        </div>
-                        <div class="location-info">
-                            <h4><asp:Label ID="lblLocationSummary" runat="server"></asp:Label></h4>
-                            <ul>
-                                <li>1.2 km from Koramangala Bus Stop</li>
-                                <li>2.5 km from Forum Mall</li>
-                                <li>6.3 km from MG Road Metro Station</li>
-                                <li>Surrounded by restaurants, cafes & markets</li>
-                            </ul>
-                        </div>
+                    <div class="section-divider"></div>
+
+                    <h3 class="sub-title">Property Description</h3>
+                    <p class="description-text"><asp:Label ID="lblDescription" runat="server" Text=""></asp:Label></p>
+
+                    <div class="section-divider"></div>
+
+                    <h3 class="sub-title">Included Facilities &amp; Highlights</h3>
+                    <div class="amenities-list">
+                        <span class="amenity-chip"><i class="fa-solid fa-wifi" style="color: #196f3d;"></i> High-Speed Wi-Fi</span>
+                        <span class="amenity-chip"><i class="fa-solid fa-shield-halved" style="color: #196f3d;"></i> Safe Neighborhood</span>
+                        <span class="amenity-chip"><i class="fa-solid fa-bolt" style="color: #196f3d;"></i> 24/7 Power &amp; Water</span>
+                        <span class="amenity-chip"><i class="fa-solid fa-bed" style="color: #196f3d;"></i> Ready to Move In</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Side Sidebar -->
-            <aside>
-                <!-- Booking Card -->
-                <div class="booking-card">
-                    <span class="tag-room-category">Private Room</span>
-                    <h2><asp:Label ID="lblRoomTitle" runat="server"></asp:Label></h2>
-                    <div class="booking-location">
-                        <i class="fa-solid fa-location-dot"></i>
-                        <asp:Label ID="lblAddress" runat="server"></asp:Label>
-                    </div>
+            <!-- Right Booking & Owner Card -->
+            <div class="booking-sidebar">
+                <div class="price-header">
+                    <span class="price-amount">₹<asp:Label ID="lblRentAmount" runat="server" Text="0"></asp:Label></span>
+                    <span class="price-period">/ month</span>
+                </div>
+                <div class="deposit-note">
+                    Security Deposit: <strong>₹<asp:Label ID="lblDeposit" runat="server" Text="0"></asp:Label></strong>
+                </div>
 
-                    <div class="price-section-box">
-                        <span class="price-val">&#8377;<asp:Label ID="lblPrice" runat="server"></asp:Label></span>
-                        <span class="price-period">/ month</span>
-                        <span class="tag-maintenance">Inclusive of maintenance</span>
-                    </div>
-
-                    <div class="spec-grid-mini">
-                        <div class="spec-item-mini"><i class="fa-solid fa-bed"></i> 1 Bed</div>
-                        <div class="spec-item-mini"><i class="fa-solid fa-bath"></i> 1 Bath</div>
-                        <div class="spec-item-mini"><i class="fa-solid fa-vector-square"></i> 150 sq.ft</div>
-                        <div class="spec-item-mini"><i class="fa-solid fa-stairs"></i> 2nd Floor</div>
-                    </div>
-
-                    <div class="action-sub-heading">Request to Book</div>
-                    <div class="action-sub-text">Interested in this room? Send a request to the owner.</div>
-
-                    <asp:Button ID="btnSendRequest" runat="server" Text="Send Booking Request >" CssClass="btn-request-book" OnClick="btnSendRequest_Click" />
-                    <button type="button" class="btn-contact-owner"><i class="fa-regular fa-comment-dots"></i> Contact Owner</button>
-
-                    <div class="no-payment-note">
-                        <i class="fa-regular fa-circle-check"></i> No payment required now
+                <div class="owner-box">
+                    <div class="owner-label">Listed By Owner</div>
+                    <div class="owner-name"><asp:Label ID="lblOwnerName" runat="server" Text="Property Owner"></asp:Label></div>
+                    <div class="owner-contact">
+                        <i class="fa-solid fa-phone" style="color: #196f3d; margin-right: 6px;"></i>
+                        <asp:Label ID="lblOwnerPhone" runat="server" Text="Contact available after booking"></asp:Label>
                     </div>
                 </div>
 
-                <!-- Owner Details Card -->
-                <div class="owner-card">
-                    <h3>Owner Details</h3>
-                    <div class="owner-profile-row">
-                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" alt="Owner Avatar" class="owner-avatar" />
-                        <div class="owner-meta">
-                            <h4><asp:Label ID="lblOwnerName" runat="server" Text="Jensi Patel"></asp:Label> <i class="fa-solid fa-circle-check badge-verified"></i></h4>
-                            <p>Verified Owner • Member since 2022</p>
-                        </div>
-                    </div>
+                <asp:HyperLink ID="lnkBookNow" runat="server" CssClass="btn-book-now">
+                    <i class="fa-regular fa-calendar-check" style="margin-right: 6px;"></i> Request to Book
+                </asp:HyperLink>
 
-                    <div class="owner-contact-list">
-                        <div class="contact-item-row">
-                            <i class="fa-solid fa-phone"></i>
-                            <asp:Label ID="lblOwnerPhone" runat="server" Text="+91 98765 43210"></asp:Label>
-                        </div>
-                        <div class="contact-item-row">
-                            <i class="fa-regular fa-envelope"></i>
-                            <asp:Label ID="lblOwnerEmail" runat="server" Text="jensi.patel@gmail.com"></asp:Label>
-                        </div>
-                    </div>
-                </div>
-            </aside>
+                <asp:LinkButton ID="btnSaveRoom" runat="server" CssClass="btn-save-room" OnClick="btnSaveRoom_Click" CausesValidation="false">
+                    <i class="fa-regular fa-heart"></i> Save to Wishlist
+                </asp:LinkButton>
 
+                <asp:Panel ID="pnlMessage" runat="server" Visible="false" CssClass="alert-msg">
+                    <asp:Label ID="lblMessage" runat="server"></asp:Label>
+                </asp:Panel>
+            </div>
         </div>
     </div>
 </asp:Content>

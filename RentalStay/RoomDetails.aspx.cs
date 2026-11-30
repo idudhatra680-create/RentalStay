@@ -6,36 +6,41 @@ namespace RentalStay
 {
     public partial class RoomDetails : System.Web.UI.Page
     {
-        string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
+        private readonly string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Request.QueryString["RoomId"] == null || !int.TryParse(Request.QueryString["RoomId"], out int roomId))
+            {
+                Response.Redirect("~/RoomListing.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
-                // Retrieve room ID from URL query string
-                if (Request.QueryString["id"] != null && int.TryParse(Request.QueryString["id"], out int roomId))
-                {
-                    LoadRoomData(roomId);
-                }
-                else
-                {
-                    // Fallback to first room if ID not provided in URL
-                    LoadRoomData(1);
-                }
+                LoadRoomDetails(roomId);
             }
         }
 
-        private void LoadRoomData(int roomId)
+        private void LoadRoomDetails(int roomId)
         {
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                // Query room record with owner details using LEFT JOIN
-                string query = @"SELECT r.RoomId, r.Title, r.Description, r.City, r.Address, r.PricePerNight, 
-                                        ISNULL(r.ImageUrl, 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=80') AS ImageUrl,
-                                        u.FullName AS OwnerName, u.Email AS OwnerEmail, u.Phone AS OwnerPhone
-                                 FROM Rooms r
-                                 LEFT JOIN Users u ON r.OwnerId = u.UserId
-                                 WHERE r.RoomId = @RoomId";
+                string query = @"
+                    SELECT 
+                        r.RoomId, r.Title, 
+                        ISNULL(r.RoomType, 'Private Room') AS RoomType, 
+                        ISNULL(r.City, '') AS City, 
+                        ISNULL(r.Address, '') AS Address, 
+                        ISNULL(r.Description, 'Well-maintained rental room with essential facilities.') AS Description, 
+                        ISNULL(r.PricePerNight, 0) AS PricePerNight, 
+                        ISNULL(r.SecurityDeposit, 0) AS SecurityDeposit, 
+                        r.ImageUrl,
+                        ISNULL(u.FullName, 'Property Owner') AS OwnerName, 
+                        ISNULL(u.Phone, '') AS OwnerPhone
+                    FROM Rooms r
+                    LEFT JOIN Users u ON r.OwnerId = u.UserId
+                    WHERE r.RoomId = @RoomId AND r.Status = 'Approved'";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -46,57 +51,81 @@ namespace RentalStay
                     {
                         if (reader.Read())
                         {
-                            lblRoomTitle.Text = reader["Title"].ToString();
-                            lblPrice.Text = Convert.ToDecimal(reader["PricePerNight"]).ToString("N0");
-                            lblAddress.Text = $"{reader["City"]}, {reader["Address"]}";
-                            lblLocationSummary.Text = $"{reader["Address"]}, {reader["City"]}";
-                            imgMainRoom.ImageUrl = ResolveUrl(reader["ImageUrl"].ToString());
+                            lblTitle.Text = reader["Title"].ToString();
+                            lblRoomType.Text = reader["RoomType"].ToString();
+                            lblFullAddress.Text = reader["Address"].ToString() + ", " + reader["City"].ToString();
+                            lblDescription.Text = reader["Description"].ToString();
 
-                            if (reader["Description"] != DBNull.Value && !string.IsNullOrEmpty(reader["Description"].ToString()))
+                            decimal rent = Convert.ToDecimal(reader["PricePerNight"]);
+                            lblRentAmount.Text = rent.ToString("N0");
+
+                            decimal deposit = Convert.ToDecimal(reader["SecurityDeposit"]);
+                            lblDeposit.Text = deposit.ToString("N0");
+
+                            string imgUrl = reader["ImageUrl"] != DBNull.Value ? reader["ImageUrl"].ToString() : "";
+                            if (!string.IsNullOrEmpty(imgUrl))
                             {
-                                pDescription.InnerText = reader["Description"].ToString();
+                                imgRoom.ImageUrl = ResolveUrl(imgUrl);
                             }
 
-                            // Owner Information if mapped
-                            if (reader["OwnerName"] != DBNull.Value && !string.IsNullOrEmpty(reader["OwnerName"].ToString()))
-                            {
-                                lblOwnerName.Text = reader["OwnerName"].ToString();
-                            }
-                            if (reader["OwnerEmail"] != DBNull.Value && !string.IsNullOrEmpty(reader["OwnerEmail"].ToString()))
-                            {
-                                lblOwnerEmail.Text = reader["OwnerEmail"].ToString();
-                            }
-                            if (reader["OwnerPhone"] != DBNull.Value && !string.IsNullOrEmpty(reader["OwnerPhone"].ToString()))
-                            {
-                                lblOwnerPhone.Text = reader["OwnerPhone"].ToString();
-                            }
+                            lblOwnerName.Text = reader["OwnerName"].ToString();
+                            lblOwnerPhone.Text = !string.IsNullOrEmpty(reader["OwnerPhone"].ToString())
+                                ? reader["OwnerPhone"].ToString()
+                                : "Verified Host";
+
+                            lnkBookNow.NavigateUrl = "BookRoom.aspx?RoomId=" + roomId;
                         }
                         else
                         {
-                            // Mock fallback values if matching record is not found in database
-                            lblRoomTitle.Text = "Spacious Single Room in Koramangala";
-                            lblPrice.Text = "12,000";
-                            lblAddress.Text = "Koramangala 4th Block, Bangalore, Karnataka";
-                            lblLocationSummary.Text = "Koramangala 4th Block, Bangalore, Karnataka";
-                            imgMainRoom.ImageUrl = "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=80";
+                            Response.Redirect("~/RoomListing.aspx");
                         }
                     }
                 }
             }
         }
 
-        protected void btnSendRequest_Click(object sender, EventArgs e)
+        // Save room into SavedRooms table for logged-in user
+        protected void btnSaveRoom_Click(object sender, EventArgs e)
         {
-            // Verify if user is logged in before initiating booking flow
             if (Session["UserId"] == null)
             {
-                Response.Redirect("Login.aspx");
+                Response.Redirect("~/Login.aspx");
+                return;
             }
-            else
+
+            int userId = Convert.ToInt32(Session["UserId"]);
+            int roomId = Convert.ToInt32(Request.QueryString["RoomId"]);
+
+            using (SqlConnection con = new SqlConnection(connStr))
             {
-                string roomId = Request.QueryString["id"] ?? "1";
-                Response.Redirect("BookRoom.aspx?roomId=" + roomId);
+                con.Open();
+
+                string checkQuery = "SELECT COUNT(*) FROM SavedRooms WHERE UserId = @UserId AND RoomId = @RoomId";
+                using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                {
+                    checkCmd.Parameters.AddWithValue("@UserId", userId);
+                    checkCmd.Parameters.AddWithValue("@RoomId", roomId);
+
+                    int exists = (int)checkCmd.ExecuteScalar();
+                    if (exists > 0)
+                    {
+                        pnlMessage.Visible = true;
+                        lblMessage.Text = "This room is already in your saved list!";
+                        return;
+                    }
+                }
+
+                string insertQuery = "INSERT INTO SavedRooms (UserId, RoomId, SavedAt) VALUES (@UserId, @RoomId, GETDATE())";
+                using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                {
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    cmd.Parameters.AddWithValue("@RoomId", roomId);
+                    cmd.ExecuteNonQuery();
+                }
             }
+
+            pnlMessage.Visible = true;
+            lblMessage.Text = "Room added to your saved list!";
         }
     }
 }

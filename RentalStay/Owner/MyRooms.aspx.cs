@@ -27,67 +27,82 @@ namespace RentalStay.Owner
         }
 
         /// <summary>
-        /// Retrieves and binds all rooms belonging to the system/owner.
+        /// Retrieves and binds all rooms belonging to the logged-in owner.
         /// </summary>
         private void BindOwnerRooms()
         {
+            int ownerId = Convert.ToInt32(Session["UserId"]);
+
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT RoomId, Title, Address, City, PricePerNight, 
-                                        ISNULL(Status, 'Available') AS Status,
-                                        ISNULL(ImageUrl, 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=80') AS ImageUrl,
-                                        ISNULL(CreatedAt, GETDATE()) AS CreatedAt
+                string query = @"SELECT 
+                                    RoomId, 
+                                    Title, 
+                                    ISNULL(Address, '') AS Address, 
+                                    ISNULL(City, '') AS City, 
+                                    ISNULL(RoomType, 'Single Room') AS RoomType,
+                                    ISNULL(RoomSize, 120) AS RoomSize,
+                                    ISNULL(Floor, '1st Floor') AS Floor,
+                                    ISNULL(PricePerNight, 0) AS PricePerNight, 
+                                    ISNULL(Status, 'Pending') AS Status,
+                                    ImageUrl,
+                                    ISNULL(CreatedAt, GETDATE()) AS CreatedAt
                                  FROM Rooms
+                                 WHERE OwnerId = @OwnerId
                                  ORDER BY RoomId DESC";
 
-                using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
+                    cmd.Parameters.AddWithValue("@OwnerId", ownerId);
 
-                    // Mock data fallback if database contains no records
-                    if (dt.Rows.Count == 0)
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
-                        dt.Rows.Add(1, "Deluxe Room #101", "Koramangala 4th Block", "Bangalore", 12000, "Available", "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=600&q=80", DateTime.Parse("2024-05-12"));
-                        dt.Rows.Add(2, "Single Room #203", "Indiranagar", "Bangalore", 8000, "Available", "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=80", DateTime.Parse("2024-05-10"));
-                        dt.Rows.Add(3, "Premium Room #302", "HSR Layout", "Bangalore", 15000, "Occupied", "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80", DateTime.Parse("2024-05-05"));
-                        dt.Rows.Add(4, "Deluxe Room #102", "Koramangala 4th Block", "Bangalore", 12000, "Available", "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80", DateTime.Parse("2024-05-01"));
-                    }
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
 
-                    if (dt.Rows.Count > 0)
-                    {
-                        pnlNoRooms.Visible = false;
-                        rptMyRooms.Visible = true;
-                        rptMyRooms.DataSource = dt;
-                        rptMyRooms.DataBind();
-                    }
-                    else
-                    {
-                        rptMyRooms.Visible = false;
-                        pnlNoRooms.Visible = true;
+                        if (dt.Rows.Count > 0)
+                        {
+                            pnlNoRooms.Visible = false;
+                            rptMyRooms.Visible = true;
+                            rptMyRooms.DataSource = dt;
+                            rptMyRooms.DataBind();
+                        }
+                        else
+                        {
+                            rptMyRooms.Visible = false;
+                            pnlNoRooms.Visible = true;
+                        }
                     }
                 }
             }
         }
 
         /// <summary>
-        /// Handles Repeater commands such as record deletion.
+        /// Handles Repeater commands such as record deletion for the logged-in owner's room.
         /// </summary>
         protected void rptMyRooms_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             if (e.CommandName == "DeleteRoom")
             {
                 int roomId = Convert.ToInt32(e.CommandArgument);
+                int ownerId = Convert.ToInt32(Session["UserId"]);
 
                 using (SqlConnection con = new SqlConnection(connStr))
                 {
-                    // Cascading delete to maintain foreign key integrity
-                    string deleteQuery = @"DELETE FROM Bookings WHERE RoomId = @RoomId;
-                                           DELETE FROM Rooms WHERE RoomId = @RoomId;";
+                    // Cascading delete restricted to the logged-in OwnerId
+                    string deleteQuery = @"
+                        IF EXISTS (SELECT 1 FROM Rooms WHERE RoomId = @RoomId AND OwnerId = @OwnerId)
+                        BEGIN
+                            DELETE FROM Bookings WHERE RoomId = @RoomId;
+                            DELETE FROM RoomImages WHERE RoomId = @RoomId;
+                            DELETE FROM RoomFacilities WHERE RoomId = @RoomId;
+                            DELETE FROM Rooms WHERE RoomId = @RoomId AND OwnerId = @OwnerId;
+                        END";
 
                     using (SqlCommand cmd = new SqlCommand(deleteQuery, con))
                     {
                         cmd.Parameters.AddWithValue("@RoomId", roomId);
+                        cmd.Parameters.AddWithValue("@OwnerId", ownerId);
                         con.Open();
                         cmd.ExecuteNonQuery();
                     }
@@ -95,6 +110,25 @@ namespace RentalStay.Owner
 
                 // Re-bind the updated listing
                 BindOwnerRooms();
+            }
+        }
+
+        /// <summary>
+        /// Returns CSS badge class based on room approval/availability status.
+        /// </summary>
+        public string GetStatusBadgeClass(string status)
+        {
+            switch (status.ToLower())
+            {
+                case "approved":
+                case "available":
+                    return "status-available";
+                case "occupied":
+                    return "status-occupied";
+                case "rejected":
+                    return "status-rejected";
+                default:
+                    return "status-pending";
             }
         }
     }

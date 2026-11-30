@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 
@@ -23,16 +24,13 @@ namespace RentalStay.Owner
             }
         }
 
-        /// <summary>
-        /// Populates owner details from the database.
-        /// </summary>
         private void LoadUserProfile()
         {
             int userId = Convert.ToInt32(Session["UserId"]);
 
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = "SELECT FullName, Email, Phone, ProfileImage FROM Users WHERE UserId = @UserId";
+                string query = "SELECT * FROM Users WHERE UserId = @UserId";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@UserId", userId);
@@ -42,14 +40,30 @@ namespace RentalStay.Owner
                     {
                         if (reader.Read())
                         {
-                            txtName.Text = reader["FullName"] != DBNull.Value ? reader["FullName"].ToString() : "Rohan Mehta";
-                            txtEmail.Text = reader["Email"] != DBNull.Value ? reader["Email"].ToString() : "rohan.mehta@example.com";
-                            txtPhone.Text = reader["Phone"] != DBNull.Value ? reader["Phone"].ToString() : "+91 98765 43210";
-                            txtCity.Text = "Bangalore";
-                            txtState.Text = "Karnataka";
-                            txtAbout.Text = "I am a property owner and love providing comfortable and safe spaces for great tenants.";
+                            DataTable schemaTable = reader.GetSchemaTable();
 
-                            string profileImg = reader["ProfileImage"] != DBNull.Value ? reader["ProfileImage"].ToString() : "";
+                            txtName.Text = reader["FullName"] != DBNull.Value ? reader["FullName"].ToString() : "";
+                            txtEmail.Text = reader["Email"] != DBNull.Value ? reader["Email"].ToString() : "";
+                            txtPhone.Text = reader["Phone"] != DBNull.Value ? reader["Phone"].ToString() : "";
+
+                            txtCity.Text = HasColumn(schemaTable, "City") && reader["City"] != DBNull.Value
+                                ? reader["City"].ToString()
+                                : "Rajkot";
+
+                            txtState.Text = HasColumn(schemaTable, "State") && reader["State"] != DBNull.Value
+                                ? reader["State"].ToString()
+                                : "Gujarat";
+
+                            txtAbout.Text = HasColumn(schemaTable, "AboutMe") && reader["AboutMe"] != DBNull.Value
+                                ? reader["AboutMe"].ToString()
+                                : "Property owner providing clean, safe, and comfortable rooms for tenants.";
+
+                            string profileImg = HasColumn(schemaTable, "ProfileImage") && reader["ProfileImage"] != DBNull.Value
+                                ? reader["ProfileImage"].ToString().Trim()
+                                : "";
+
+                            ViewState["CurrentProfileImage"] = profileImg;
+
                             if (!string.IsNullOrEmpty(profileImg))
                             {
                                 imgAvatarPreview.ImageUrl = ResolveUrl(profileImg);
@@ -60,17 +74,20 @@ namespace RentalStay.Owner
             }
         }
 
-        /// <summary>
-        /// Saves updated personal details and image upload.
-        /// </summary>
         protected void btnSaveChanges_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid)
+            {
+                return;
+            }
+
             try
             {
                 int userId = Convert.ToInt32(Session["UserId"]);
-                string imagePath = imgAvatarPreview.ImageUrl;
+                string imagePath = ViewState["CurrentProfileImage"] != null
+                    ? ViewState["CurrentProfileImage"].ToString()
+                    : "";
 
-                // Handle file upload if new picture selected
                 if (fuProfilePhoto.HasFile)
                 {
                     string fileExtension = Path.GetExtension(fuProfilePhoto.FileName).ToLower();
@@ -88,36 +105,65 @@ namespace RentalStay.Owner
 
                         imagePath = "~/Uploads/Profiles/" + uniqueFileName;
                     }
+                    else
+                    {
+                        pnlAlert.Visible = true;
+                        pnlAlert.CssClass = "alert-box alert-danger";
+                        lblAlertMsg.Text = "<i class='fa-solid fa-triangle-exclamation'></i> Please upload a valid JPG or PNG image.";
+                        return;
+                    }
                 }
 
                 using (SqlConnection con = new SqlConnection(connStr))
                 {
-                    string query = @"UPDATE Users 
-                                     SET FullName = @FullName, 
-                                         Phone = @Phone, 
-                                         ProfileImage = @ProfileImage 
-                                     WHERE UserId = @UserId";
+                    con.Open();
+
+                    string query = @"
+                        UPDATE Users 
+                        SET FullName = @FullName, 
+                            Phone = @Phone, 
+                            ProfileImage = @ProfileImage 
+                        WHERE UserId = @UserId";
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@FullName", txtName.Text.Trim());
                         cmd.Parameters.AddWithValue("@Phone", txtPhone.Text.Trim());
-                        cmd.Parameters.AddWithValue("@ProfileImage", imagePath);
+                        cmd.Parameters.AddWithValue("@ProfileImage", string.IsNullOrEmpty(imagePath) ? (object)DBNull.Value : imagePath);
                         cmd.Parameters.AddWithValue("@UserId", userId);
-
-                        con.Open();
                         cmd.ExecuteNonQuery();
+                    }
+
+                    try
+                    {
+                        string optQuery = @"
+                            UPDATE Users 
+                            SET City = @City, 
+                                State = @State, 
+                                AboutMe = @AboutMe 
+                            WHERE UserId = @UserId";
+
+                        using (SqlCommand optCmd = new SqlCommand(optQuery, con))
+                        {
+                            optCmd.Parameters.AddWithValue("@City", txtCity.Text.Trim());
+                            optCmd.Parameters.AddWithValue("@State", txtState.Text.Trim());
+                            optCmd.Parameters.AddWithValue("@AboutMe", txtAbout.Text.Trim());
+                            optCmd.Parameters.AddWithValue("@UserId", userId);
+                            optCmd.ExecuteNonQuery();
+                        }
+                    }
+                    catch
+                    {
                     }
                 }
 
-                // Update session state
+                Session["FullName"] = txtName.Text.Trim();
                 Session["UserName"] = txtName.Text.Trim();
 
                 pnlAlert.Visible = true;
                 pnlAlert.CssClass = "alert-box alert-success";
                 lblAlertMsg.Text = "<i class='fa-solid fa-circle-check'></i> Profile information updated successfully.";
 
-                // Reload profile data
                 LoadUserProfile();
             }
             catch (Exception ex)
@@ -128,24 +174,68 @@ namespace RentalStay.Owner
             }
         }
 
-        /// <summary>
-        /// Updates the owner's password.
-        /// </summary>
         protected void btnUpdatePassword_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid)
+            {
+                return;
+            }
+
             try
             {
                 int userId = Convert.ToInt32(Session["UserId"]);
+                string currentPass = txtCurrentPassword.Text.Trim();
+                string newPass = txtNewPassword.Text.Trim();
+                string confirmPass = txtConfirmPassword.Text.Trim();
+
+                if (string.IsNullOrEmpty(currentPass) || string.IsNullOrEmpty(newPass))
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "alert-box alert-danger";
+                    lblAlertMsg.Text = "<i class='fa-solid fa-triangle-exclamation'></i> Please fill all password fields.";
+                    return;
+                }
+
+                if (newPass.Length < 6)
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "alert-box alert-danger";
+                    lblAlertMsg.Text = "<i class='fa-solid fa-triangle-exclamation'></i> New password must be at least 6 characters long.";
+                    return;
+                }
+
+                if (newPass != confirmPass)
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "alert-box alert-danger";
+                    lblAlertMsg.Text = "<i class='fa-solid fa-triangle-exclamation'></i> New password and confirm password do not match.";
+                    return;
+                }
 
                 using (SqlConnection con = new SqlConnection(connStr))
                 {
-                    string query = "UPDATE Users SET Password = @Password WHERE UserId = @UserId";
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        cmd.Parameters.AddWithValue("@Password", txtNewPassword.Text.Trim());
-                        cmd.Parameters.AddWithValue("@UserId", userId);
+                    con.Open();
 
-                        con.Open();
+                    string checkQuery = "SELECT Password FROM Users WHERE UserId = @UserId";
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                    {
+                        checkCmd.Parameters.AddWithValue("@UserId", userId);
+                        object dbPass = checkCmd.ExecuteScalar();
+
+                        if (dbPass == null || dbPass.ToString().Trim() != currentPass)
+                        {
+                            pnlAlert.Visible = true;
+                            pnlAlert.CssClass = "alert-box alert-danger";
+                            lblAlertMsg.Text = "<i class='fa-solid fa-triangle-exclamation'></i> Current password is incorrect.";
+                            return;
+                        }
+                    }
+
+                    string updateQuery = "UPDATE Users SET Password = @Password WHERE UserId = @UserId";
+                    using (SqlCommand cmd = new SqlCommand(updateQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Password", newPass);
+                        cmd.Parameters.AddWithValue("@UserId", userId);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -164,6 +254,17 @@ namespace RentalStay.Owner
                 pnlAlert.CssClass = "alert-box alert-danger";
                 lblAlertMsg.Text = "<i class='fa-solid fa-triangle-exclamation'></i> Error updating password: " + ex.Message;
             }
+        }
+
+        private bool HasColumn(DataTable schemaTable, string columnName)
+        {
+            if (schemaTable == null) return false;
+            foreach (DataRow row in schemaTable.Rows)
+            {
+                if (row["ColumnName"].ToString().Equals(columnName, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
         }
 
         protected void btnTabProfile_Click(object sender, EventArgs e)

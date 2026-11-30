@@ -33,6 +33,15 @@ namespace RentalStay.Owner
         protected global::System.Web.UI.WebControls.Image imgMain;
 
         /// <summary>
+        /// imgThumb1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Image imgThumb1;
+
+        /// <summary>
         /// lblStatusBadge control.
         /// </summary>
         /// <remarks>
@@ -69,6 +78,33 @@ namespace RentalStay.Owner
         protected global::System.Web.UI.WebControls.Label lblPrice;
 
         /// <summary>
+        /// lblSpecType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblSpecType;
+
+        /// <summary>
+        /// lblSpecSize control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblSpecSize;
+
+        /// <summary>
+        /// lblSpecFloor control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblSpecFloor;
+
+        /// <summary>
         /// lblDescription control.
         /// </summary>
         /// <remarks>
@@ -76,6 +112,15 @@ namespace RentalStay.Owner
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblDescription;
+
+        /// <summary>
+        /// rptFacilities control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptFacilities;
 
         /// <summary>
         /// lblRoomType control.
@@ -139,6 +184,24 @@ namespace RentalStay.Owner
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblLocationFull;
+
+        /// <summary>
+        /// iframeMap control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlIframe iframeMap;
+
+        /// <summary>
+        /// lnkViewMap control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink lnkViewMap;
 
         /// <summary>
         /// lnkQuickEdit control.

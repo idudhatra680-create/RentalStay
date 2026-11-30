@@ -241,8 +241,8 @@
 
         <!-- Tabs Navigation -->
         <div class="profile-tabs-nav">
-            <asp:Button ID="btnTabProfile" runat="server" Text="Profile Information" CssClass="tab-nav-item active" OnClick="btnTabProfile_Click" />
-            <asp:Button ID="btnTabPassword" runat="server" Text="Change Password" CssClass="tab-nav-item" OnClick="btnTabPassword_Click" />
+            <asp:Button ID="btnTabProfile" runat="server" Text="Profile Information" CssClass="tab-nav-item active" OnClick="btnTabProfile_Click" CausesValidation="false" />
+            <asp:Button ID="btnTabPassword" runat="server" Text="Change Password" CssClass="tab-nav-item" OnClick="btnTabPassword_Click" CausesValidation="false" />
         </div>
 
         <asp:Panel ID="pnlAlert" runat="server" Visible="false">
@@ -270,7 +270,7 @@
                     <label>Full Name</label>
                     <asp:TextBox ID="txtName" runat="server" CssClass="input-control" placeholder="Rohan Mehta"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvName" runat="server" ControlToValidate="txtName" 
-                        ErrorMessage="Full name is required." CssClass="validator-error" Display="Dynamic"></asp:RequiredFieldValidator>
+                        ErrorMessage="Full name is required." CssClass="validator-error" Display="Dynamic" ValidationGroup="vgProfile"></asp:RequiredFieldValidator>
                 </div>
 
                 <div class="field-group">
@@ -282,7 +282,7 @@
                     <label>Phone Number</label>
                     <asp:TextBox ID="txtPhone" runat="server" CssClass="input-control" placeholder="+91 98765 43210"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvPhone" runat="server" ControlToValidate="txtPhone" 
-                        ErrorMessage="Phone number is required." CssClass="validator-error" Display="Dynamic"></asp:RequiredFieldValidator>
+                        ErrorMessage="Phone number is required." CssClass="validator-error" Display="Dynamic" ValidationGroup="vgProfile"></asp:RequiredFieldValidator>
                 </div>
 
                 <div></div>
@@ -307,7 +307,7 @@
 
             <!-- Save Action -->
             <div class="card-actions-row">
-                <asp:Button ID="btnSaveChanges" runat="server" Text="Save Changes" CssClass="btn-save-changes" OnClick="btnSaveChanges_Click" />
+                <asp:Button ID="btnSaveChanges" runat="server" Text="Save Changes" CssClass="btn-save-changes" ValidationGroup="vgProfile" OnClick="btnSaveChanges_Click" />
             </div>
         </asp:Panel>
 

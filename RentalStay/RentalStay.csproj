@@ -67,6 +67,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="AboutUs.aspx" />
     <Content Include="Admin\AdminDashboard.aspx" />
     <Content Include="Admin\AdminProfile.aspx" />
     <Content Include="Admin\ManageBookings.aspx" />
@@ -79,7 +80,10 @@
       <DependentUpon>RentalStayDB.mdf</DependentUpon>
     </Content>
     <Content Include="BookRoom.aspx" />
+    <Content Include="ChangePassword.aspx" />
+    <Content Include="Contact.aspx" />
     <Content Include="ForgotPassword.aspx" />
+    <Content Include="HowItWorks.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="MyBookings.aspx" />
     <Content Include="Owner\AddRoom.aspx" />
@@ -88,6 +92,7 @@
     <Content Include="Owner\MyRooms.aspx" />
     <Content Include="Owner\OwnerDashboard.aspx" />
     <Content Include="Owner\OwnerProfile.aspx" />
+    <Content Include="Owner\OwnerResetPassword.aspx" />
     <Content Include="Owner\OwnerRoomDetails.aspx" />
     <Content Include="Owner\RentalRequests.aspx" />
     <Content Include="Profile.aspx" />
@@ -95,10 +100,18 @@
     <Content Include="ResetPassword.aspx" />
     <Content Include="RoomDetails.aspx" />
     <Content Include="RoomListing.aspx" />
+    <Content Include="SavedRooms.aspx" />
     <Content Include="UserDashboard.aspx" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AboutUs.aspx.cs">
+      <DependentUpon>AboutUs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AboutUs.aspx.designer.cs">
+      <DependentUpon>AboutUs.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Admin\Admin.Master.cs">
       <DependentUpon>Admin.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -169,12 +182,33 @@
     <Compile Include="BookRoom.aspx.designer.cs">
       <DependentUpon>BookRoom.aspx</DependentUpon>
     </Compile>
+    <Compile Include="ChangePassword.aspx.cs">
+      <DependentUpon>ChangePassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ChangePassword.aspx.designer.cs">
+      <DependentUpon>ChangePassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Contact.aspx.cs">
+      <DependentUpon>Contact.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Contact.aspx.designer.cs">
+      <DependentUpon>Contact.aspx</DependentUpon>
+    </Compile>
     <Compile Include="ForgotPassword.aspx.cs">
       <DependentUpon>ForgotPassword.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ForgotPassword.aspx.designer.cs">
       <DependentUpon>ForgotPassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="HowItWorks.aspx.cs">
+      <DependentUpon>HowItWorks.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="HowItWorks.aspx.designer.cs">
+      <DependentUpon>HowItWorks.aspx</DependentUpon>
     </Compile>
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
@@ -239,6 +273,13 @@
     <Compile Include="Owner\OwnerProfile.aspx.designer.cs">
       <DependentUpon>OwnerProfile.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Owner\OwnerResetPassword.aspx.cs">
+      <DependentUpon>OwnerResetPassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Owner\OwnerResetPassword.aspx.designer.cs">
+      <DependentUpon>OwnerResetPassword.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Owner\OwnerRoomDetails.aspx.cs">
       <DependentUpon>OwnerRoomDetails.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -288,6 +329,13 @@
     </Compile>
     <Compile Include="RoomListing.aspx.designer.cs">
       <DependentUpon>RoomListing.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="SavedRooms.aspx.cs">
+      <DependentUpon>SavedRooms.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SavedRooms.aspx.designer.cs">
+      <DependentUpon>SavedRooms.aspx</DependentUpon>
     </Compile>
     <Compile Include="User.Master.cs">
       <DependentUpon>User.Master</DependentUpon>

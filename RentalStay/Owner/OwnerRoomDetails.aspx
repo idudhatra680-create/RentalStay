@@ -139,6 +139,16 @@
             color: #2563eb;
         }
 
+        .status-pending {
+            background-color: #fff7ed;
+            color: #ea580c;
+        }
+
+        .status-rejected {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
         .hero-title {
             font-size: 22px;
             font-weight: 800;
@@ -399,11 +409,11 @@
             <!-- Left: Gallery -->
             <div class="gallery-box">
                 <div class="main-img-box">
-                    <asp:Image ID="imgMain" runat="server" ImageUrl="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80" />
+                    <asp:Image ID="imgMain" runat="server" ImageUrl="~/Images/default-room.jpg" />
                 </div>
                 <div class="thumb-row">
                     <div class="thumb-box">
-                        <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=300&q=80" onclick="document.getElementById('<%= imgMain.ClientID %>').src = this.src;" />
+                        <asp:Image ID="imgThumb1" runat="server" ImageUrl="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=300&q=80" onclick="document.getElementById('<%= imgMain.ClientID %>').src = this.src;" />
                     </div>
                     <div class="thumb-box">
                         <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=300&q=80" onclick="document.getElementById('<%= imgMain.ClientID %>').src = this.src;" />
@@ -417,19 +427,19 @@
             <!-- Right: Hero Meta -->
             <div class="hero-info-box">
                 <asp:Label ID="lblStatusBadge" runat="server" CssClass="status-badge-hero status-available" Text="Available"></asp:Label>
-                <h2 class="hero-title"><asp:Label ID="lblRoomTitle" runat="server" Text="Deluxe Room #101"></asp:Label></h2>
+                <h2 class="hero-title"><asp:Label ID="lblRoomTitle" runat="server" Text=""></asp:Label></h2>
                 <div class="hero-location">
-                    <i class="fa-solid fa-location-dot"></i> <asp:Label ID="lblAddressHeader" runat="server" Text="Koramangala 4th Block, Bangalore, Karnataka"></asp:Label>
+                    <i class="fa-solid fa-location-dot"></i> <asp:Label ID="lblAddressHeader" runat="server" Text=""></asp:Label>
                 </div>
                 <div class="hero-price">
-                    &#8377;<asp:Label ID="lblPrice" runat="server" Text="12,000"></asp:Label> <small>/ month</small>
+                    &#8377;<asp:Label ID="lblPrice" runat="server" Text="0"></asp:Label> <small>/ month</small>
                 </div>
 
                 <div class="hero-specs-grid">
-                    <span><i class="fa-solid fa-bed"></i> 1 Bed</span>
-                    <span><i class="fa-solid fa-bath"></i> 1 Bath</span>
-                    <span><i class="fa-solid fa-vector-square"></i> 120 sq.ft</span>
-                    <span><i class="fa-solid fa-stairs"></i> 2nd Floor</span>
+                    <span><i class="fa-solid fa-bed"></i> <asp:Label ID="lblSpecType" runat="server" Text="1 Bed"></asp:Label></span>
+                    <span><i class="fa-solid fa-bath"></i> Attached Bath</span>
+                    <span><i class="fa-solid fa-vector-square"></i> <asp:Label ID="lblSpecSize" runat="server" Text="120 sq.ft"></asp:Label></span>
+                    <span><i class="fa-solid fa-stairs"></i> <asp:Label ID="lblSpecFloor" runat="server" Text="1st Floor"></asp:Label></span>
                 </div>
             </div>
         </div>
@@ -441,7 +451,7 @@
             <div class="detail-card">
                 <h3>Room Description</h3>
                 <p class="desc-text">
-                    <asp:Label ID="lblDescription" runat="server" Text="A fully furnished deluxe room with attached bathroom, Wi-Fi, and 24x7 water supply. Located in prime area close to metro, cafés and IT parks."></asp:Label>
+                    <asp:Label ID="lblDescription" runat="server" Text=""></asp:Label>
                 </p>
             </div>
 
@@ -449,21 +459,13 @@
             <div class="detail-card">
                 <h3>Facilities</h3>
                 <div class="facility-list">
-                    <div class="facility-item">
-                        <div class="facility-check-icon"><i class="fa-solid fa-check"></i></div> Wi-Fi
-                    </div>
-                    <div class="facility-item">
-                        <div class="facility-check-icon"><i class="fa-solid fa-check"></i></div> TV
-                    </div>
-                    <div class="facility-item">
-                        <div class="facility-check-icon"><i class="fa-solid fa-check"></i></div> Air Conditioner
-                    </div>
-                    <div class="facility-item">
-                        <div class="facility-check-icon"><i class="fa-solid fa-check"></i></div> Attached Bathroom
-                    </div>
-                    <div class="facility-item">
-                        <div class="facility-check-icon"><i class="fa-solid fa-check"></i></div> Furnished
-                    </div>
+                    <asp:Repeater ID="rptFacilities" runat="server">
+                        <ItemTemplate>
+                            <div class="facility-item">
+                                <div class="facility-check-icon"><i class="fa-solid fa-check"></i></div> <%# Eval("FacilityName") %>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
                 </div>
             </div>
 
@@ -473,11 +475,11 @@
                 <table class="kv-table">
                     <tr>
                         <td>Room Type</td>
-                        <td><asp:Label ID="lblRoomType" runat="server" Text="Deluxe Room"></asp:Label></td>
+                        <td><asp:Label ID="lblRoomType" runat="server" Text="Single Room"></asp:Label></td>
                     </tr>
                     <tr>
                         <td>Security Deposit</td>
-                        <td>&#8377;<asp:Label ID="lblDeposit" runat="server" Text="24,000"></asp:Label></td>
+                        <td>&#8377;<asp:Label ID="lblDeposit" runat="server" Text="0"></asp:Label></td>
                     </tr>
                     <tr>
                         <td>Notice Period</td>
@@ -506,13 +508,13 @@
             <div class="detail-card">
                 <h3>Location</h3>
                 <div class="location-address">
-                    <i class="fa-solid fa-location-dot"></i> <asp:Label ID="lblLocationFull" runat="server" Text="Koramangala 4th Block, Bangalore, Karnataka 560034"></asp:Label>
+                    <i class="fa-solid fa-location-dot"></i> <asp:Label ID="lblLocationFull" runat="server" Text=""></asp:Label>
                 </div>
                 <div class="map-mock-box">
-                    <iframe src="https://maps.google.com/maps?q=Koramangala%20Bangalore&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
-                    <a href="https://maps.google.com/?q=Koramangala%20Bangalore" target="_blank" class="btn-view-map-float">
+                    <iframe id="iframeMap" runat="server" src="https://maps.google.com/maps?q=Rajkot&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+                    <asp:HyperLink ID="lnkViewMap" runat="server" Target="_blank" CssClass="btn-view-map-float">
                         <i class="fa-regular fa-map"></i> View on Map
-                    </a>
+                    </asp:HyperLink>
                 </div>
             </div>
 

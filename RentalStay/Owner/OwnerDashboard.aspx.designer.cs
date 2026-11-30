@@ -69,6 +69,15 @@ namespace RentalStay.Owner
         protected global::System.Web.UI.WebControls.Repeater rptRecentRequests;
 
         /// <summary>
+        /// pnlNoRequests control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNoRequests;
+
+        /// <summary>
         /// rptOwnerRooms control.
         /// </summary>
         /// <remarks>
@@ -76,5 +85,23 @@ namespace RentalStay.Owner
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Repeater rptOwnerRooms;
+
+        /// <summary>
+        /// pnlNoRooms control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNoRooms;
+
+        /// <summary>
+        /// lblUnreadMsgCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblUnreadMsgCount;
     }
 }

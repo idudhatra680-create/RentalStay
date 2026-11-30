@@ -15,39 +15,75 @@ namespace RentalStay
     {
 
         /// <summary>
-        /// txtCitySearch control.
+        /// lblWelcomeName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtCitySearch;
+        protected global::System.Web.UI.WebControls.Label lblWelcomeName;
 
         /// <summary>
-        /// txtMoveDate control.
+        /// lblTotalBookings control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMoveDate;
+        protected global::System.Web.UI.WebControls.Label lblTotalBookings;
 
         /// <summary>
-        /// btnSearch control.
+        /// lblApprovedBookings control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSearch;
+        protected global::System.Web.UI.WebControls.Label lblApprovedBookings;
 
         /// <summary>
-        /// rptRooms control.
+        /// lblPendingBookings control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptRooms;
+        protected global::System.Web.UI.WebControls.Label lblPendingBookings;
+
+        /// <summary>
+        /// lblAvailableRooms control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblAvailableRooms;
+
+        /// <summary>
+        /// rptRecentBookings control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptRecentBookings;
+
+        /// <summary>
+        /// pnlNoBookings control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNoBookings;
+
+        /// <summary>
+        /// rptLatestRooms control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptLatestRooms;
     }
 }

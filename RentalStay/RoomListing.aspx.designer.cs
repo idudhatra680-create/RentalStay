@@ -15,22 +15,22 @@ namespace RentalStay
     {
 
         /// <summary>
-        /// txtSearchLocation control.
+        /// txtSearch control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtSearchLocation;
+        protected global::System.Web.UI.WebControls.TextBox txtSearch;
 
         /// <summary>
-        /// txtMoveDate control.
+        /// ddlCity control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMoveDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCity;
 
         /// <summary>
         /// ddlRoomType control.
@@ -42,102 +42,57 @@ namespace RentalStay
         protected global::System.Web.UI.WebControls.DropDownList ddlRoomType;
 
         /// <summary>
-        /// ddlPriceRange control.
+        /// ddlMaxBudget control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlPriceRange;
+        protected global::System.Web.UI.WebControls.DropDownList ddlMaxBudget;
 
         /// <summary>
-        /// btnSearchRooms control.
+        /// btnFilter control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSearchRooms;
+        protected global::System.Web.UI.WebControls.Button btnFilter;
 
         /// <summary>
-        /// btnClearAll control.
+        /// btnReset control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnClearAll;
+        protected global::System.Web.UI.WebControls.Button btnReset;
 
         /// <summary>
-        /// chkKoramangala control.
+        /// lblRoomCount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkKoramangala;
+        protected global::System.Web.UI.WebControls.Label lblRoomCount;
 
         /// <summary>
-        /// chkHSR control.
+        /// rptRooms control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkHSR;
+        protected global::System.Web.UI.WebControls.Repeater rptRooms;
 
         /// <summary>
-        /// chkIndiranagar control.
+        /// pnlNoRooms control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkIndiranagar;
-
-        /// <summary>
-        /// chkBTM control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkBTM;
-
-        /// <summary>
-        /// chkWhitefield control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkWhitefield;
-
-        /// <summary>
-        /// lblResultCount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblResultCount;
-
-        /// <summary>
-        /// ddlSortBy control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlSortBy;
-
-        /// <summary>
-        /// rptRoomList control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptRoomList;
+        protected global::System.Web.UI.WebControls.Panel pnlNoRooms;
     }
 }

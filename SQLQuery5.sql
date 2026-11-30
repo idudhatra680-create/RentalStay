@@ -1,0 +1,6 @@
+﻿ALTER TABLE Users
+ADD DateOfBirth DATE NULL,
+    Gender NVARCHAR(20) NULL,
+    Occupation NVARCHAR(100) NULL,
+    Address NVARCHAR(255) NULL,
+    AboutMe NVARCHAR(500) NULL;

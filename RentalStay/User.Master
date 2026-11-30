@@ -278,6 +278,112 @@
             font-size: 12px;
             color: #94a3b8;
         }
+
+        /* Logout Confirmation Modal Form */
+        .logout-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-modal-overlay.active {
+            display: flex;
+        }
+
+        .logout-modal-box {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 380px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+            animation: modalPop 0.2s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .logout-icon-circle {
+            width: 54px;
+            height: 54px;
+            background: #fef2f2;
+            color: #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin: 0 auto 16px auto;
+        }
+
+        .logout-modal-box h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 8px 0;
+        }
+
+        .logout-modal-box p {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+        }
+
+        .logout-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-modal-cancel:hover {
+            background: #f8fafc;
+        }
+
+        .btn-modal-confirm {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-modal-confirm:hover {
+            background: #dc2626;
+        }
     </style>
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
@@ -304,9 +410,9 @@
             <div class="nav-right">
                 <!-- Logged In Panel with Dropdown -->
                 <asp:Panel ID="pnlLoggedIn" runat="server" Visible="false" CssClass="nav-right">
-                    <button type="button" class="nav-icon-btn" title="Saved"><i class="fa-regular fa-heart"></i></button>
-                    <button type="button" class="nav-icon-btn" title="Notifications"><i class="fa-regular fa-bell"></i></button>
-                    
+                    <button type="button" class="nav-icon-btn" title="Saved" onclick="window.location.href='SavedRooms.aspx';">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>                    
                     <div class="user-dropdown">
                         <button type="button" class="profile-trigger" id="profileDropdownBtn" onclick="toggleDropdown(event)">
                             <asp:Image ID="imgUserProfile" runat="server" CssClass="profile-img" Visible="false" />
@@ -327,10 +433,9 @@
                                 <i class="fa-regular fa-calendar-check"></i> My Bookings
                             </a>
                             <div class="dropdown-divider"></div>
-                            <asp:LinkButton ID="btnLogout" runat="server" CssClass="dropdown-item text-danger-custom"
-                                OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
+                            <button type="button" class="dropdown-item text-danger-custom" onclick="openUserLogoutModal()">
                                 <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-                            </asp:LinkButton>
+                            </button>
                         </div>
                     </div>
                 </asp:Panel>
@@ -364,22 +469,22 @@
                     <h4>For Users</h4>
                     <ul>
                         <li><a href="RoomListing.aspx">Browse Rooms</a></li>
-                        <li><a href="#">How It Works</a></li>
+                        <li><a href="HowItWorks.aspx">How It Works</a></li>
                         <li><a href="Contact.aspx">Contact Us</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h4>For Owners</h4>
                     <ul>
-                        <li><a href="Register.aspx">List Your Property</a></li>
-                        <li><a href="#">Owner Guide</a></li>
-                        <li><a href="#">Support</a></li>
+                        <li><a href="Login.aspx">List Your Property</a></li>
+                        <li><a href="Login.aspx">Owner Guide</a></li>
+                        <li><a href="Contact.aspx">Support</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h4>Company</h4>
                     <ul>
-                        <li><a href="#">About Us</a></li>
+                        <li><a href="AboutUs.aspx">About Us</a></li>
                     </ul>
                 </div>
             </div>
@@ -387,6 +492,24 @@
                 2026 Rentstay. All rights reserved.
             </div>
         </footer>
+
+        <!-- Logout Confirmation Modal Form -->
+        <div id="userLogoutModal" class="logout-modal-overlay">
+            <div class="logout-modal-box">
+                <div class="logout-icon-circle">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </div>
+                <h3>Confirm Logout</h3>
+                <p>Are you sure you want to logout from your Rentstay account?</p>
+                
+                <div class="logout-modal-actions">
+                    <button type="button" class="btn-modal-cancel" onclick="closeUserLogoutModal()">Cancel</button>
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn-modal-confirm" OnClick="btnLogout_Click" CausesValidation="false">
+                        Yes, Logout
+                    </asp:LinkButton>
+                </div>
+            </div>
+        </div>
     </form>
 
     <script>
@@ -396,10 +519,27 @@
             menu.classList.toggle("show");
         }
 
+        function openUserLogoutModal() {
+            var menu = document.getElementById("profileMenu");
+            if (menu && menu.classList.contains("show")) {
+                menu.classList.remove("show");
+            }
+            document.getElementById("userLogoutModal").classList.add("active");
+        }
+
+        function closeUserLogoutModal() {
+            document.getElementById("userLogoutModal").classList.remove("active");
+        }
+
         window.addEventListener("click", function (e) {
             var menu = document.getElementById("profileMenu");
             if (menu && menu.classList.contains("show")) {
                 menu.classList.remove("show");
+            }
+
+            var modal = document.getElementById("userLogoutModal");
+            if (e.target === modal) {
+                closeUserLogoutModal();
             }
         });
     </script>

@@ -173,6 +173,16 @@
             color: #2563eb;
         }
 
+        .status-pending {
+            background-color: #fff7ed;
+            color: #ea580c;
+        }
+
+        .status-rejected {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
         .actions-meta-row {
             display: flex;
             align-items: center;
@@ -274,7 +284,9 @@
                     <!-- Left: Thumbnail & Details -->
                     <div class="room-left-group">
                         <div class="room-img-wrapper">
-                            <img src='<%# ResolveUrl(Eval("ImageUrl").ToString()) %>' alt='<%# Eval("Title") %>' />
+                            <img src='<%# ResolveUrl(string.IsNullOrEmpty(Eval("ImageUrl")?.ToString()) ? "~/Images/default-room.jpg" : Eval("ImageUrl").ToString()) %>'
+                                 onerror="this.src='https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=80';"
+                                 alt='<%# Eval("Title") %>' />
                         </div>
                         <div class="room-details-box">
                             <h3><%# Eval("Title") %></h3>
@@ -282,10 +294,10 @@
                                 <i class="fa-solid fa-location-dot"></i> <%# Eval("Address") %>, <%# Eval("City") %>
                             </div>
                             <div class="room-specs-row">
-                                <span><i class="fa-solid fa-bed"></i> 1 Bed</span>
-                                <span><i class="fa-solid fa-bath"></i> 1 Bath</span>
-                                <span><i class="fa-solid fa-vector-square"></i> 120 sq.ft</span>
-                                <span><i class="fa-solid fa-stairs"></i> 2nd Floor</span>
+                                <span><i class="fa-solid fa-bed"></i> <%# Eval("RoomType") %></span>
+                                <span><i class="fa-solid fa-bath"></i> Attached Bath</span>
+                                <span><i class="fa-solid fa-vector-square"></i> <%# Eval("RoomSize") %> sq.ft</span>
+                                <span><i class="fa-solid fa-stairs"></i> <%# Eval("Floor") %></span>
                             </div>
                         </div>
                     </div>
@@ -296,7 +308,7 @@
                             <div class="room-price-val">
                                 &#8377;<%# Eval("PricePerNight", "{0:N0}") %> <small>/ month</small>
                             </div>
-                            <span class='<%# "status-pill " + (Eval("Status").ToString() == "Occupied" ? "status-occupied" : "status-available") %>'>
+                            <span class='<%# "status-pill " + GetStatusBadgeClass(Eval("Status").ToString()) %>'>
                                 <%# Eval("Status") %>
                             </span>
                         </div>

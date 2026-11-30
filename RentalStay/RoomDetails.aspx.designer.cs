@@ -15,67 +15,67 @@ namespace RentalStay
     {
 
         /// <summary>
-        /// imgMainRoom control.
+        /// imgRoom control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Image imgMainRoom;
+        protected global::System.Web.UI.WebControls.Image imgRoom;
 
         /// <summary>
-        /// pDescription control.
+        /// lblRoomType control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pDescription;
+        protected global::System.Web.UI.WebControls.Label lblRoomType;
 
         /// <summary>
-        /// lblLocationSummary control.
+        /// lblTitle control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblLocationSummary;
+        protected global::System.Web.UI.WebControls.Label lblTitle;
 
         /// <summary>
-        /// lblRoomTitle control.
+        /// lblFullAddress control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRoomTitle;
+        protected global::System.Web.UI.WebControls.Label lblFullAddress;
 
         /// <summary>
-        /// lblAddress control.
+        /// lblDescription control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblAddress;
+        protected global::System.Web.UI.WebControls.Label lblDescription;
 
         /// <summary>
-        /// lblPrice control.
+        /// lblRentAmount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblPrice;
+        protected global::System.Web.UI.WebControls.Label lblRentAmount;
 
         /// <summary>
-        /// btnSendRequest control.
+        /// lblDeposit control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSendRequest;
+        protected global::System.Web.UI.WebControls.Label lblDeposit;
 
         /// <summary>
         /// lblOwnerName control.
@@ -96,12 +96,39 @@ namespace RentalStay
         protected global::System.Web.UI.WebControls.Label lblOwnerPhone;
 
         /// <summary>
-        /// lblOwnerEmail control.
+        /// lnkBookNow control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOwnerEmail;
+        protected global::System.Web.UI.WebControls.HyperLink lnkBookNow;
+
+        /// <summary>
+        /// btnSaveRoom control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnSaveRoom;
+
+        /// <summary>
+        /// pnlMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlMessage;
+
+        /// <summary>
+        /// lblMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblMessage;
     }
 }

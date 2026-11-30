@@ -53,7 +53,7 @@ namespace RentalStay
                             // Redirect according to user role
                             if (selectedRole == "Admin")
                             {
-                                Response.Redirect("AdminDashboard.aspx");
+                                Response.Redirect("~/Admin/AdminDashboard.aspx");
                             }
                             else if (selectedRole == "Owner")
                             {

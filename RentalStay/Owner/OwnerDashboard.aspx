@@ -294,6 +294,13 @@
             padding: 2px 7px;
             border-radius: 10px;
         }
+
+        .empty-panel-text {
+            text-align: center;
+            padding: 24px 10px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
     </style>
 </asp:Content>
 
@@ -311,7 +318,7 @@
                 <div class="stat-icon icon-green"><i class="fa-solid fa-house"></i></div>
                 <div class="stat-label">Total<br />Rooms</div>
             </div>
-            <div class="stat-val"><asp:Label ID="lblTotalRooms" runat="server" Text="12"></asp:Label></div>
+            <div class="stat-val"><asp:Label ID="lblTotalRooms" runat="server" Text="0"></asp:Label></div>
             <a href='<%= ResolveUrl("~/Owner/MyRooms.aspx") %>' class="stat-link link-green">View all rooms &rarr;</a>
         </div>
 
@@ -320,7 +327,7 @@
                 <div class="stat-icon icon-blue"><i class="fa-regular fa-file-lines"></i></div>
                 <div class="stat-label">Total<br />Requests</div>
             </div>
-            <div class="stat-val"><asp:Label ID="lblTotalRequests" runat="server" Text="18"></asp:Label></div>
+            <div class="stat-val"><asp:Label ID="lblTotalRequests" runat="server" Text="0"></asp:Label></div>
             <a href='<%= ResolveUrl("~/Owner/RentalRequests.aspx") %>' class="stat-link link-blue">View all requests &rarr;</a>
         </div>
 
@@ -329,7 +336,7 @@
                 <div class="stat-icon icon-orange"><i class="fa-regular fa-clock"></i></div>
                 <div class="stat-label">Pending<br />Requests</div>
             </div>
-            <div class="stat-val"><asp:Label ID="lblPendingRequests" runat="server" Text="5"></asp:Label></div>
+            <div class="stat-val"><asp:Label ID="lblPendingRequests" runat="server" Text="0"></asp:Label></div>
             <a href='<%= ResolveUrl("~/Owner/RentalRequests.aspx?status=Pending") %>' class="stat-link link-orange">View pending &rarr;</a>
         </div>
 
@@ -338,7 +345,7 @@
                 <div class="stat-icon icon-approved"><i class="fa-regular fa-circle-check"></i></div>
                 <div class="stat-label">Approved<br />Requests</div>
             </div>
-            <div class="stat-val"><asp:Label ID="lblApprovedRequests" runat="server" Text="8"></asp:Label></div>
+            <div class="stat-val"><asp:Label ID="lblApprovedRequests" runat="server" Text="0"></asp:Label></div>
             <a href='<%= ResolveUrl("~/Owner/RentalRequests.aspx?status=Approved") %>' class="stat-link link-approved">View approved &rarr;</a>
         </div>
 
@@ -347,7 +354,7 @@
                 <div class="stat-icon icon-rejected"><i class="fa-regular fa-circle-xmark"></i></div>
                 <div class="stat-label">Rejected<br />Requests</div>
             </div>
-            <div class="stat-val"><asp:Label ID="lblRejectedRequests" runat="server" Text="5"></asp:Label></div>
+            <div class="stat-val"><asp:Label ID="lblRejectedRequests" runat="server" Text="0"></asp:Label></div>
             <a href='<%= ResolveUrl("~/Owner/RentalRequests.aspx?status=Rejected") %>' class="stat-link link-rejected">View rejected &rarr;</a>
         </div>
     </div>
@@ -366,7 +373,9 @@
                 <ItemTemplate>
                     <div class="request-item">
                         <div class="user-meta-group">
-                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80" alt="Tenant" class="user-thumb" />
+                            <img src='<%# ResolveUrl(string.IsNullOrEmpty(Eval("TenantImage")?.ToString()) ? "~/Images/default-user.png" : Eval("TenantImage").ToString()) %>'
+                                 onerror="this.src='https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80';"
+                                 alt="Tenant" class="user-thumb" />
                             <div class="user-meta">
                                 <h4><%# Eval("FullName") %></h4>
                                 <p><%# Eval("RoomTitle") %></p>
@@ -384,12 +393,16 @@
                             </span>
                         </div>
 
-                        <a href='<%# ResolveUrl("~/BookingDetails.aspx?id=" + Eval("BookingId")) %>' class="btn-action-arrow">
+                        <a href='<%# ResolveUrl("~/Owner/RentalRequests.aspx") %>' class="btn-action-arrow">
                             <i class="fa-solid fa-chevron-right"></i>
                         </a>
                     </div>
                 </ItemTemplate>
             </asp:Repeater>
+
+            <asp:Panel ID="pnlNoRequests" runat="server" Visible="false" CssClass="empty-panel-text">
+                No rental requests received yet.
+            </asp:Panel>
         </div>
 
         <!-- Right: My Rooms -->
@@ -403,7 +416,9 @@
                 <ItemTemplate>
                     <div class="room-item">
                         <div class="room-meta-group">
-                            <img src='<%# ResolveUrl(Eval("ImageUrl").ToString()) %>' alt="Room" class="room-thumb" />
+                            <img src='<%# ResolveUrl(string.IsNullOrEmpty(Eval("ImageUrl")?.ToString()) ? "~/Images/default-room.jpg" : Eval("ImageUrl").ToString()) %>'
+                                 onerror="this.src='https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=150&q=80';"
+                                 alt="Room" class="room-thumb" />
                             <div class="room-meta">
                                 <h4><%# Eval("Title") %></h4>
                                 <p>&#8377;<%# Eval("PricePerNight", "{0:N0}") %> / month</p>
@@ -411,7 +426,7 @@
                         </div>
 
                         <div>
-                            <span class='<%# "status-badge " + (Eval("Status").ToString() == "Occupied" ? "badge-occupied" : "badge-available") %>'>
+                            <span class='<%# "status-badge " + GetRoomStatusBadgeClass(Eval("Status").ToString()) %>'>
                                 <%# Eval("Status") %>
                             </span>
                         </div>
@@ -422,6 +437,10 @@
                     </div>
                 </ItemTemplate>
             </asp:Repeater>
+
+            <asp:Panel ID="pnlNoRooms" runat="server" Visible="false" CssClass="empty-panel-text">
+                You haven't listed any rooms yet.
+            </asp:Panel>
         </div>
 
     </div>
@@ -471,7 +490,7 @@
                         <p>Check your messages</p>
                     </div>
                 </div>
-                <span class="msg-count-pill">2</span>
+                <span class="msg-count-pill"><asp:Label ID="lblUnreadMsgCount" runat="server" Text="0"></asp:Label></span>
             </a>
         </div>
     </div>

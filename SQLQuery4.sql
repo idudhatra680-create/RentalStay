@@ -1,0 +1,14 @@
+﻿IF COL_LENGTH('Users', 'DateOfBirth') IS NULL
+    ALTER TABLE Users ADD DateOfBirth DATE NULL;
+
+IF COL_LENGTH('Users', 'Gender') IS NULL
+    ALTER TABLE Users ADD Gender NVARCHAR(20) NULL;
+
+IF COL_LENGTH('Users', 'Occupation') IS NULL
+    ALTER TABLE Users ADD Occupation NVARCHAR(100) NULL;
+
+IF COL_LENGTH('Users', 'Address') IS NULL
+    ALTER TABLE Users ADD Address NVARCHAR(255) NULL;
+
+IF COL_LENGTH('Users', 'AboutMe') IS NULL
+    ALTER TABLE Users ADD AboutMe NVARCHAR(500) NULL;

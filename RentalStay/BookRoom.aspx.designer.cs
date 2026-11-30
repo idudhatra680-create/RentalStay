@@ -15,67 +15,49 @@ namespace RentalStay
     {
 
         /// <summary>
-        /// lnkBackToRoom control.
+        /// lnkBackDetails control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HyperLink lnkBackToRoom;
+        protected global::System.Web.UI.WebControls.HyperLink lnkBackDetails;
 
         /// <summary>
-        /// txtFullName control.
+        /// pnlError control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtFullName;
+        protected global::System.Web.UI.WebControls.Panel pnlError;
 
         /// <summary>
-        /// rfvFullName control.
+        /// lblError control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFullName;
+        protected global::System.Web.UI.WebControls.Label lblError;
 
         /// <summary>
-        /// txtEmail control.
+        /// txtTenantName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEmail;
+        protected global::System.Web.UI.WebControls.TextBox txtTenantName;
 
         /// <summary>
-        /// rfvEmail control.
+        /// txtTenantPhone control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEmail;
-
-        /// <summary>
-        /// revEmail control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revEmail;
-
-        /// <summary>
-        /// txtPhone control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtPhone;
+        protected global::System.Web.UI.WebControls.TextBox txtTenantPhone;
 
         /// <summary>
         /// rfvPhone control.
@@ -87,49 +69,22 @@ namespace RentalStay
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPhone;
 
         /// <summary>
-        /// revPhone control.
+        /// txtCheckInDate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revPhone;
+        protected global::System.Web.UI.WebControls.TextBox txtCheckInDate;
 
         /// <summary>
-        /// txtOccupation control.
+        /// rfvDate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOccupation;
-
-        /// <summary>
-        /// rfvOccupation control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvOccupation;
-
-        /// <summary>
-        /// txtMoveInDate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMoveInDate;
-
-        /// <summary>
-        /// rfvMoveInDate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvMoveInDate;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDate;
 
         /// <summary>
         /// ddlDuration control.
@@ -141,33 +96,6 @@ namespace RentalStay
         protected global::System.Web.UI.WebControls.DropDownList ddlDuration;
 
         /// <summary>
-        /// txtOccupants control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOccupants;
-
-        /// <summary>
-        /// rfvOccupants control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvOccupants;
-
-        /// <summary>
-        /// ddlPets control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlPets;
-
-        /// <summary>
         /// txtMessage control.
         /// </summary>
         /// <remarks>
@@ -177,13 +105,13 @@ namespace RentalStay
         protected global::System.Web.UI.WebControls.TextBox txtMessage;
 
         /// <summary>
-        /// btnSubmitBooking control.
+        /// btnConfirmBooking control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSubmitBooking;
+        protected global::System.Web.UI.WebControls.Button btnConfirmBooking;
 
         /// <summary>
         /// imgRoomThumb control.
@@ -213,39 +141,39 @@ namespace RentalStay
         protected global::System.Web.UI.WebControls.Label lblRoomLocation;
 
         /// <summary>
-        /// lblPrice control.
+        /// lblMonthlyRent control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblPrice;
+        protected global::System.Web.UI.WebControls.Label lblMonthlyRent;
 
         /// <summary>
-        /// lblOwnerName control.
+        /// lblMonthsCount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOwnerName;
+        protected global::System.Web.UI.WebControls.Label lblMonthsCount;
 
         /// <summary>
-        /// lblOwnerPhone control.
+        /// lblSecurityDeposit control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOwnerPhone;
+        protected global::System.Web.UI.WebControls.Label lblSecurityDeposit;
 
         /// <summary>
-        /// lblOwnerEmail control.
+        /// lblTotalPayable control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOwnerEmail;
+        protected global::System.Web.UI.WebControls.Label lblTotalPayable;
     }
 }

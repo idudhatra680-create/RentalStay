@@ -3,363 +3,258 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .bookings-container {
-            max-width: 1180px;
-            margin: 30px auto 60px auto;
+            max-width: 1140px;
+            margin: 36px auto 60px auto;
             padding: 0 20px;
         }
 
-        .page-header {
+        .page-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
             margin-bottom: 24px;
         }
 
-        .page-header h1 {
+        .page-header-row h1 {
             font-size: 26px;
             font-weight: 800;
             color: #0f172a;
             margin-bottom: 4px;
         }
 
-        .page-header p {
-            font-size: 13px;
+        .page-header-row p {
+            font-size: 14px;
             color: #64748b;
         }
 
-        /* Top Action Bar (Tabs & Search) */
-        .controls-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .status-tabs {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #ffffff;
-            padding: 6px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-        }
-
-        .tab-btn {
-            background: transparent;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #64748b;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .tab-btn:hover {
-            color: var(--primary);
-            background: #f8fafc;
-        }
-
-        .tab-btn.active {
-            background-color: #eafaf1 !important;
-            color: #196f3d !important;
-            font-weight: 700;
-        }
-
-        .search-filter-group {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .search-box-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .search-box-wrapper i {
-            position: absolute;
-            left: 14px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .search-input {
-            padding: 9px 14px 9px 36px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 13px;
-            color: #1e293b;
-            outline: none;
-            background: #ffffff;
-            width: 220px;
-        }
-
-        .search-input:focus {
-            border-color: var(--primary);
-        }
-
-        .filter-btn-outline {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 9px 16px;
-            background: #ffffff;
-            border: 1px solid var(--border);
+        .status-filter-select {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
             border-radius: 10px;
             font-size: 13px;
             font-weight: 600;
-            color: #475569;
-            cursor: pointer;
-        }
-
-        /* Booking Cards */
-        .booking-item-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .booking-item-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
-        }
-
-        .booking-left-col {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .booking-img-wrapper {
-            width: 140px;
-            height: 100px;
-            min-width: 140px;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .booking-img-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .booking-info h3 {
-            font-size: 16px;
-            font-weight: 700;
             color: #0f172a;
-            margin-bottom: 6px;
+            background: #ffffff;
+            outline: none;
+            cursor: pointer;
         }
 
-        .booking-loc {
-            font-size: 12px;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            margin-bottom: 10px;
+        .status-filter-select:focus {
+            border-color: var(--primary, #196f3d);
         }
 
-        .booking-specs-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 12px;
-            color: #64748b;
+        .alert-banner {
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: #eafaf1;
+            color: #166534;
+            border: 1px solid #bbf7d0;
         }
 
-        .booking-specs-row span {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .booking-specs-row i {
-            color: #94a3b8;
-            font-size: 12px;
-        }
-
-        /* Right Meta & Actions */
-        .booking-right-col {
+        .booking-list {
             display: flex;
             flex-direction: column;
-            align-items: flex-end;
+            gap: 18px;
+        }
+
+        .booking-card {
+            background: #ffffff;
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
             justify-content: space-between;
-            min-height: 95px;
+            gap: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
         }
 
-        .dates-meta {
-            text-align: right;
-            font-size: 11px;
-            line-height: 1.4;
+        .booking-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
         }
 
-        .dates-meta .label {
-            color: #94a3b8;
-            text-transform: uppercase;
+        .booking-thumb {
+            width: 110px;
+            height: 85px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .booking-title {
+            font-size: 17px;
             font-weight: 700;
-            font-size: 9px;
-            letter-spacing: 0.5px;
-        }
-
-        .dates-meta .val {
-            color: #1e293b;
-            font-weight: 600;
+            color: #0f172a;
             margin-bottom: 4px;
         }
 
-        .status-actions-group {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        .booking-loc {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 8px;
         }
 
-        /* Status Badges */
-        .badge-status {
-            padding: 4px 12px;
+        .booking-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .booking-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .booking-rent {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary, #196f3d);
+        }
+
+        .badge {
+            padding: 5px 12px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            display: inline-block;
         }
 
-        .status-pending {
-            background-color: #fff7ed;
-            color: #ea580c;
-        }
+        .badge-approved { background: #dcfce7; color: #166534; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-rejected { background: #fee2e2; color: #991b1b; }
 
-        .status-approved {
-            background-color: #f0fdf4;
-            color: #16a34a;
-        }
-
-        .status-rejected {
-            background-color: #fef2f2;
+        .btn-cancel-booking {
+            padding: 7px 14px;
+            background: #fef2f2;
             color: #dc2626;
-        }
-
-        .btn-view-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            color: #334155;
-            padding: 6px 14px;
+            border: 1px solid #fecaca;
             border-radius: 8px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             text-decoration: none;
-            transition: all 0.2s;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
         }
 
-        .btn-view-card:hover {
-            border-color: var(--primary);
-            color: var(--primary);
+        .btn-cancel-booking:hover {
+            background: #dc2626;
+            color: #ffffff;
         }
 
-        .empty-requests-box {
+        .empty-state-box {
             background: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 16px;
-            border: 1px dashed var(--border);
             padding: 50px 20px;
             text-align: center;
+            color: #64748b;
+        }
+
+        .btn-explore {
+            display: inline-block;
+            margin-top: 14px;
+            background: var(--primary, #196f3d);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .booking-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .booking-right {
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding-top: 12px;
+                border-top: 1px solid #f1f5f9;
+            }
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="bookings-container">
-        
-        <div class="page-header">
-            <h1>My Bookings / Requests</h1>
-            <p>Track all your room booking requests in one place.</p>
-        </div>
-
-        <!-- Controls Bar -->
-        <div class="controls-bar">
-            <!-- Filter Tabs (Direct Text on LinkButtons) -->
-            <div class="status-tabs">
-                <asp:LinkButton ID="btnTabAll" runat="server" CssClass="tab-btn active" OnClick="StatusTab_Click" CommandArgument="All">All (0)</asp:LinkButton>
-                <asp:LinkButton ID="btnTabPending" runat="server" CssClass="tab-btn" OnClick="StatusTab_Click" CommandArgument="Pending">Pending (0)</asp:LinkButton>
-                <asp:LinkButton ID="btnTabApproved" runat="server" CssClass="tab-btn" OnClick="StatusTab_Click" CommandArgument="Approved">Approved (0)</asp:LinkButton>
-                <asp:LinkButton ID="btnTabRejected" runat="server" CssClass="tab-btn" OnClick="StatusTab_Click" CommandArgument="Rejected">Rejected (0)</asp:LinkButton>
+        <div class="page-header-row">
+            <div>
+                <h1>My Bookings</h1>
+                <p>View and manage all your rental stay requests and confirmed properties.</p>
             </div>
 
-            <!-- Search Field -->
-            <div class="search-filter-group">
-                <div class="search-box-wrapper">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <asp:TextBox ID="txtSearchBookings" runat="server" CssClass="search-input" placeholder="Search bookings..." AutoPostBack="true" OnTextChanged="txtSearchBookings_TextChanged"></asp:TextBox>
-                </div>
-                <button type="button" class="filter-btn-outline"><i class="fa-solid fa-sliders"></i> Filter</button>
-            </div>
+            <asp:DropDownList ID="ddlStatusFilter" runat="server" CssClass="status-filter-select" AutoPostBack="true" OnSelectedIndexChanged="ddlStatusFilter_SelectedIndexChanged">
+                <asp:ListItem Text="All Statuses" Value="All"></asp:ListItem>
+                <asp:ListItem Text="Pending" Value="Pending"></asp:ListItem>
+                <asp:ListItem Text="Approved" Value="Approved"></asp:ListItem>
+                <asp:ListItem Text="Rejected" Value="Rejected"></asp:ListItem>
+                <asp:ListItem Text="Cancelled" Value="Cancelled"></asp:ListItem>
+            </asp:DropDownList>
         </div>
 
-        <!-- Empty State Panel -->
-        <asp:Panel ID="pnlNoBookings" runat="server" Visible="false" CssClass="empty-requests-box">
-            <i class="fa-regular fa-calendar-xmark" style="font-size: 42px; color: #94a3b8; margin-bottom: 12px;"></i>
-            <h3 style="font-size: 16px; color: #1e293b; margin-bottom: 6px;">No booking requests found</h3>
-            <p style="font-size: 13px; color: #64748b;">You haven't requested any rooms yet or no records match your filter.</p>
+        <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert-banner">
+            <asp:Label ID="lblAlert" runat="server"></asp:Label>
         </asp:Panel>
 
-        <!-- Repeater for Booking Requests List -->
-        <asp:Repeater ID="rptBookings" runat="server">
-            <ItemTemplate>
-                <div class="booking-item-card">
-                    
-                    <!-- Left Section: Room Info -->
-                    <div class="booking-left-col">
-                        <div class="booking-img-wrapper">
-                            <img src='<%# ResolveUrl(Eval("ImageUrl").ToString()) %>' alt='<%# Eval("Title") %>' />
-                        </div>
-                        <div class="booking-info">
-                            <h3><%# Eval("Title") %></h3>
-                            <div class="booking-loc">
-                                <i class="fa-solid fa-location-dot"></i> <%# Eval("Address") %>, <%# Eval("City") %>
-                            </div>
-                            <div class="booking-specs-row">
-                                <span><i class="fa-solid fa-bed"></i> 1 Bed</span>
-                                <span><i class="fa-solid fa-bath"></i> 1 Bath</span>
-                                <span><i class="fa-solid fa-vector-square"></i> 150 sq.ft</span>
-                                <span><i class="fa-solid fa-stairs"></i> 2nd Floor</span>
+        <div class="booking-list">
+            <asp:Repeater ID="rptBookings" runat="server" OnItemCommand="rptBookings_ItemCommand">
+                <ItemTemplate>
+                    <div class="booking-card">
+                        <div class="booking-left">
+                            <img src='<%# ResolveUrl(string.IsNullOrEmpty(Eval("ImageUrl")?.ToString()) ? "~/Images/default-room.jpg" : Eval("ImageUrl").ToString()) %>' class="booking-thumb" alt="Room" />
+                            <div>
+                                <div class="booking-title"><%# Eval("Title") %></div>
+                                <div class="booking-loc">
+                                    <i class="fa-solid fa-location-dot" style="color: #196f3d; margin-right: 4px;"></i>
+                                    <%# Eval("Address") %>, <%# Eval("City") %>
+                                </div>
+                                <div class="booking-meta">
+                                    <span><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> Move-In: <%# Eval("CheckInDate", "{0:dd MMM yyyy}") %></span>
+                                    <span><i class="fa-regular fa-clock" style="margin-right: 4px;"></i> Duration: <%# Eval("DurationMonths") %> Month(s)</span>
+                                    <span><i class="fa-regular fa-user" style="margin-right: 4px;"></i> Owner: <%# Eval("OwnerName") %></span>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Right Section: Meta & Status -->
-                    <div class="booking-right-col">
-                        <div class="dates-meta">
-                            <div class="label">Request Date</div>
-                            <div class="val"><%# Eval("CreatedAt", "{0:dd MMM yyyy}") %></div>
-                            <div class="label">Move-In Date</div>
-                            <div class="val"><%# Eval("MoveInDate", "{0:dd MMM yyyy}") %></div>
-                        </div>
-
-                        <div class="status-actions-group">
-                            <span class='<%# GetStatusClass(Eval("BookingStatus").ToString()) %>'>
-                                <%# GetStatusIcon(Eval("BookingStatus").ToString()) %> <%# Eval("BookingStatus") %>
+                        <div class="booking-right">
+                            <div class="booking-rent">₹<%# Eval("TotalAmount", "{0:N0}") %> <span style="font-size: 12px; font-weight: 500; color: #64748b;">/ mo</span></div>
+                            <span class='badge <%# GetStatusBadgeClass(Eval("Status").ToString()) %>'>
+                                <%# Eval("Status") %>
                             </span>
-
-                            <a href='<%# "RoomDetails.aspx?id=" + Eval("RoomId") %>' class="btn-view-card">View Details</a>
+                            <asp:LinkButton ID="btnCancel" runat="server" CssClass="btn-cancel-booking"
+                                CommandName="CancelBooking" CommandArgument='<%# Eval("BookingId") %>'
+                                Visible='<%# Eval("Status").ToString().Equals("Pending", StringComparison.OrdinalIgnoreCase) %>'
+                                OnClientClick="return confirm('Are you sure you want to cancel this booking request?');">
+                                Cancel Request
+                            </asp:LinkButton>
                         </div>
                     </div>
+                </ItemTemplate>
+            </asp:Repeater>
+        </div>
 
-                </div>
-            </ItemTemplate>
-        </asp:Repeater>
-
+        <asp:Panel ID="pnlEmpty" runat="server" Visible="false" CssClass="empty-state-box">
+            <i class="fa-regular fa-calendar-xmark" style="font-size: 34px; color: #94a3b8; margin-bottom: 12px;"></i>
+            <h3 style="font-size: 18px; color: #0f172a; margin-bottom: 6px;">No Bookings Found</h3>
+            <p style="font-size: 14px;">You don't have any booking records matching this filter.</p>
+            <a href="RoomListing.aspx" class="btn-explore">Browse Available Rooms</a>
+        </asp:Panel>
     </div>
 </asp:Content>

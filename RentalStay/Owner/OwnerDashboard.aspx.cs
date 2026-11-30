@@ -7,7 +7,7 @@ namespace RentalStay.Owner
 {
     public partial class OwnerDashboard : System.Web.UI.Page
     {
-        string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
+        private readonly string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -25,20 +25,26 @@ namespace RentalStay.Owner
             }
         }
 
+        // Load KPI counts strictly for the logged-in OwnerId
         private void LoadDashboardStats()
         {
+            int ownerId = Convert.ToInt32(Session["UserId"]);
+
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT 
-                                    (SELECT COUNT(*) FROM Rooms) AS TotalRooms,
-                                    (SELECT COUNT(*) FROM Bookings) AS TotalRequests,
-                                    (SELECT COUNT(*) FROM Bookings WHERE BookingStatus = 'Pending') AS PendingReq,
-                                    (SELECT COUNT(*) FROM Bookings WHERE BookingStatus = 'Approved') AS ApprovedReq,
-                                    (SELECT COUNT(*) FROM Bookings WHERE BookingStatus = 'Rejected') AS RejectedReq";
+                string query = @"
+                    SELECT 
+                        (SELECT COUNT(*) FROM Rooms WHERE OwnerId = @OwnerId) AS TotalRooms,
+                        (SELECT COUNT(*) FROM Bookings b INNER JOIN Rooms r ON b.RoomId = r.RoomId WHERE r.OwnerId = @OwnerId) AS TotalRequests,
+                        (SELECT COUNT(*) FROM Bookings b INNER JOIN Rooms r ON b.RoomId = r.RoomId WHERE r.OwnerId = @OwnerId AND b.BookingStatus IN ('Pending', 'Upcoming')) AS PendingReq,
+                        (SELECT COUNT(*) FROM Bookings b INNER JOIN Rooms r ON b.RoomId = r.RoomId WHERE r.OwnerId = @OwnerId AND b.BookingStatus IN ('Approved', 'Ongoing', 'Completed')) AS ApprovedReq,
+                        (SELECT COUNT(*) FROM Bookings b INNER JOIN Rooms r ON b.RoomId = r.RoomId WHERE r.OwnerId = @OwnerId AND b.BookingStatus IN ('Rejected', 'Cancelled')) AS RejectedReq";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
+                    cmd.Parameters.AddWithValue("@OwnerId", ownerId);
                     con.Open();
+
                     using (SqlDataReader r = cmd.ExecuteReader())
                     {
                         if (r.Read())
@@ -54,61 +60,92 @@ namespace RentalStay.Owner
             }
         }
 
+        // Load top 5 recent rental requests for the logged-in owner's rooms
         private void LoadRecentRequests()
         {
+            int ownerId = Convert.ToInt32(Session["UserId"]);
+
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT TOP 5 b.BookingId, b.FullName, b.MoveInDate, b.BookingStatus, ISNULL(b.CreatedAt, GETDATE()) AS CreatedAt, r.Title AS RoomTitle
-                         FROM Bookings b
-                         INNER JOIN Rooms r ON b.RoomId = r.RoomId
-                         ORDER BY b.BookingId DESC";
+                string query = @"
+                    SELECT TOP 5 
+                        b.BookingId, 
+                        b.FullName, 
+                        ISNULL(b.MoveInDate, GETDATE()) AS MoveInDate, 
+                        ISNULL(b.BookingStatus, 'Pending') AS BookingStatus, 
+                        ISNULL(b.CreatedAt, GETDATE()) AS CreatedAt, 
+                        r.Title AS RoomTitle,
+                        u.ProfileImage AS TenantImage
+                    FROM Bookings b
+                    INNER JOIN Rooms r ON b.RoomId = r.RoomId
+                    LEFT JOIN Users u ON b.UserId = u.UserId
+                    WHERE r.OwnerId = @OwnerId
+                    ORDER BY b.BookingId DESC";
 
-                using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    // Jo database ma records nathi to j demo rows add thase
-                    if (dt.Rows.Count == 0)
+                    cmd.Parameters.AddWithValue("@OwnerId", ownerId);
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
-                        dt.Rows.Add(1, "Priya Sharma", DateTime.Parse("2024-06-01"), "Pending", DateTime.Parse("2024-05-25"), "Deluxe Room #101");
-                        dt.Rows.Add(2, "Amit Verma", DateTime.Parse("2024-05-28"), "Pending", DateTime.Parse("2024-05-22"), "Single Room #203");
-                        dt.Rows.Add(3, "Neha Singh", DateTime.Parse("2024-06-01"), "Approved", DateTime.Parse("2024-05-20"), "Premium Room #302");
-                        dt.Rows.Add(4, "Rahul Das", DateTime.Parse("2024-05-25"), "Rejected", DateTime.Parse("2024-05-18"), "Deluxe Room #102");
-                        dt.Rows.Add(5, "Karan Patel", DateTime.Parse("2024-05-24"), "Approved", DateTime.Parse("2024-05-17"), "Single Room #201");
-                    }
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
 
-                    rptRecentRequests.DataSource = dt;
-                    rptRecentRequests.DataBind();
+                        if (dt.Rows.Count > 0)
+                        {
+                            rptRecentRequests.DataSource = dt;
+                            rptRecentRequests.DataBind();
+                            rptRecentRequests.Visible = true;
+                            pnlNoRequests.Visible = false;
+                        }
+                        else
+                        {
+                            rptRecentRequests.Visible = false;
+                            pnlNoRequests.Visible = true;
+                        }
+                    }
                 }
             }
         }
 
+        // Load top 5 rooms belonging to the logged-in owner
         private void LoadOwnerRooms()
         {
+            int ownerId = Convert.ToInt32(Session["UserId"]);
+
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT TOP 5 RoomId, Title, PricePerNight, ISNULL(Status, 'Available') AS Status,
-                         ISNULL(ImageUrl, 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=150&q=80') AS ImageUrl
-                         FROM Rooms ORDER BY RoomId DESC";
+                string query = @"
+                    SELECT TOP 5 
+                        RoomId, 
+                        Title, 
+                        ISNULL(PricePerNight, 0) AS PricePerNight, 
+                        ISNULL(Status, 'Pending') AS Status,
+                        ImageUrl
+                    FROM Rooms 
+                    WHERE OwnerId = @OwnerId
+                    ORDER BY RoomId DESC";
 
-                using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    // Jo database ma rooms nathi to demo rows add thase
-                    if (dt.Rows.Count == 0)
+                    cmd.Parameters.AddWithValue("@OwnerId", ownerId);
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
-                        dt.Rows.Add(1, "Deluxe Room #101", 12000, "Occupied", "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=150&q=80");
-                        dt.Rows.Add(2, "Single Room #203", 8000, "Available", "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=150&q=80");
-                        dt.Rows.Add(3, "Premium Room #302", 15000, "Occupied", "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=150&q=80");
-                        dt.Rows.Add(4, "Deluxe Room #102", 12000, "Available", "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=150&q=80");
-                        dt.Rows.Add(5, "Single Room #201", 8000, "Available", "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=150&q=80");
-                    }
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
 
-                    rptOwnerRooms.DataSource = dt;
-                    rptOwnerRooms.DataBind();
+                        if (dt.Rows.Count > 0)
+                        {
+                            rptOwnerRooms.DataSource = dt;
+                            rptOwnerRooms.DataBind();
+                            rptOwnerRooms.Visible = true;
+                            pnlNoRooms.Visible = false;
+                        }
+                        else
+                        {
+                            rptOwnerRooms.Visible = false;
+                            pnlNoRooms.Visible = true;
+                        }
+                    }
                 }
             }
         }
@@ -118,9 +155,26 @@ namespace RentalStay.Owner
             switch (status.ToLower())
             {
                 case "approved":
+                case "ongoing":
+                case "completed":
                     return "badge-approved";
                 case "rejected":
+                case "cancelled":
                     return "badge-rejected";
+                default:
+                    return "badge-pending";
+            }
+        }
+
+        public string GetRoomStatusBadgeClass(string status)
+        {
+            switch (status.ToLower())
+            {
+                case "approved":
+                case "available":
+                    return "badge-available";
+                case "occupied":
+                    return "badge-occupied";
                 default:
                     return "badge-pending";
             }

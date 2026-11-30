@@ -1,0 +1,6 @@
+﻿CREATE TABLE SavedRooms (
+    SavedId INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    RoomId INT NOT NULL,
+    SavedAt DATETIME DEFAULT GETDATE()
+);

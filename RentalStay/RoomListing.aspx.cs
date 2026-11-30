@@ -1,121 +1,132 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Web.UI.WebControls;
 
 namespace RentalStay
 {
     public partial class RoomListing : System.Web.UI.Page
     {
-        string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
+        private readonly string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                // Capture search query from Dashboard if passed via URL
-                if (Request.QueryString["city"] != null)
-                {
-                    txtSearchLocation.Text = Request.QueryString["city"].ToString();
-                }
-
+                LoadCitiesDropdown();
                 BindRooms();
             }
         }
 
+        // Populate distinct cities from approved rooms
+        private void LoadCitiesDropdown()
+        {
+            using (SqlConnection con = new SqlConnection(connStr))
+            {
+                string query = "SELECT DISTINCT City FROM Rooms WHERE Status = 'Approved' AND City IS NOT NULL AND City <> '' ORDER BY City ASC";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string city = reader["City"].ToString();
+                            ddlCity.Items.Add(new ListItem(city, city));
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fetch and bind approved rooms based on active filters
         private void BindRooms()
         {
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = "SELECT RoomId, Title, City, Address, PricePerNight, ISNULL(ImageUrl, 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af') AS ImageUrl FROM Rooms WHERE Status = 'Available'";
+                string query = @"
+                    SELECT 
+                        RoomId, 
+                        Title, 
+                        ISNULL(RoomType, 'Private Room') AS RoomType, 
+                        ISNULL(City, '') AS City, 
+                        ISNULL(Address, '') AS Address, 
+                        ISNULL(Description, '') AS Description, 
+                        ISNULL(PricePerNight, 0) AS RentAmount, 
+                        ImageUrl
+                    FROM Rooms
+                    WHERE Status = 'Approved'";
 
-                // Search by Location text
-                if (!string.IsNullOrEmpty(txtSearchLocation.Text.Trim()))
+                List<SqlParameter> parameters = new List<SqlParameter>();
+
+                if (!string.IsNullOrWhiteSpace(txtSearch.Text))
                 {
-                    query += " AND (City LIKE @Search OR Address LIKE @Search OR Title LIKE @Search)";
+                    query += " AND (Title LIKE @Keyword OR Address LIKE @Keyword OR Description LIKE @Keyword)";
+                    parameters.Add(new SqlParameter("@Keyword", "%" + txtSearch.Text.Trim() + "%"));
                 }
 
-                // Checkbox location filters
-                string locationFilters = "";
-                if (chkKoramangala.Checked) locationFilters += "'Koramangala',";
-                if (chkHSR.Checked) locationFilters += "'HSR Layout',";
-                if (chkIndiranagar.Checked) locationFilters += "'Indiranagar',";
-                if (chkBTM.Checked) locationFilters += "'BTM Layout',";
-                if (chkWhitefield.Checked) locationFilters += "'Whitefield',";
-
-                if (!string.IsNullOrEmpty(locationFilters))
+                if (!string.IsNullOrEmpty(ddlCity.SelectedValue))
                 {
-                    locationFilters = locationFilters.TrimEnd(',');
-                    query += " AND City IN (" + locationFilters + ")";
+                    query += " AND City = @City";
+                    parameters.Add(new SqlParameter("@City", ddlCity.SelectedValue));
                 }
 
-                // Sorting condition
-                if (ddlSortBy.SelectedValue == "PriceLow")
+                if (!string.IsNullOrEmpty(ddlRoomType.SelectedValue))
                 {
-                    query += " ORDER BY PricePerNight ASC";
+                    query += " AND RoomType = @RoomType";
+                    parameters.Add(new SqlParameter("@RoomType", ddlRoomType.SelectedValue));
                 }
-                else if (ddlSortBy.SelectedValue == "PriceHigh")
+
+                decimal maxBudget = Convert.ToDecimal(ddlMaxBudget.SelectedValue);
+                if (maxBudget > 0)
                 {
-                    query += " ORDER BY PricePerNight DESC";
+                    query += " AND PricePerNight <= @MaxBudget";
+                    parameters.Add(new SqlParameter("@MaxBudget", maxBudget));
                 }
-                else
-                {
-                    query += " ORDER BY RoomId DESC";
-                }
+
+                query += " ORDER BY RoomId DESC";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    if (!string.IsNullOrEmpty(txtSearchLocation.Text.Trim()))
-                    {
-                        cmd.Parameters.AddWithValue("@Search", "%" + txtSearchLocation.Text.Trim() + "%");
-                    }
+                    cmd.Parameters.AddRange(parameters.ToArray());
 
                     using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
                         DataTable dt = new DataTable();
                         da.Fill(dt);
 
-                        // Fallback sample mock data if database is empty
-                        if (dt.Rows.Count == 0 && string.IsNullOrEmpty(txtSearchLocation.Text.Trim()))
-                        {
-                            dt.Rows.Add(1, "Deluxe Room in Koramangala", "Koramangala", "Bangalore", 12000, "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=600&q=80");
-                            dt.Rows.Add(2, "Premium Room in HSR Layout", "HSR Layout", "Bangalore", 11000, "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80");
-                            dt.Rows.Add(3, "Studio Room in Indiranagar", "Indiranagar", "Bangalore", 15000, "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80");
-                            dt.Rows.Add(4, "PG for Girls in BTM Layout", "BTM Layout", "Bangalore", 9500, "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=80");
-                        }
+                        lblRoomCount.Text = dt.Rows.Count.ToString();
 
-                        lblResultCount.Text = dt.Rows.Count.ToString();
-                        rptRoomList.DataSource = dt;
-                        rptRoomList.DataBind();
+                        if (dt.Rows.Count > 0)
+                        {
+                            rptRooms.DataSource = dt;
+                            rptRooms.DataBind();
+                            rptRooms.Visible = true;
+                            pnlNoRooms.Visible = false;
+                        }
+                        else
+                        {
+                            rptRooms.Visible = false;
+                            pnlNoRooms.Visible = true;
+                        }
                     }
                 }
             }
         }
 
-        protected void btnSearchRooms_Click(object sender, EventArgs e)
+        protected void btnFilter_Click(object sender, EventArgs e)
         {
             BindRooms();
         }
 
-        protected void FilterChanged(object sender, EventArgs e)
+        protected void btnReset_Click(object sender, EventArgs e)
         {
-            BindRooms();
-        }
-
-        protected void ddlSortBy_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            BindRooms();
-        }
-
-        protected void btnClearAll_Click(object sender, EventArgs e)
-        {
-            txtSearchLocation.Text = "";
-            chkKoramangala.Checked = false;
-            chkHSR.Checked = false;
-            chkIndiranagar.Checked = false;
-            chkBTM.Checked = false;
-            chkWhitefield.Checked = false;
-            ddlSortBy.SelectedIndex = 0;
+            txtSearch.Text = string.Empty;
+            ddlCity.SelectedIndex = 0;
+            ddlRoomType.SelectedIndex = 0;
+            ddlMaxBudget.SelectedIndex = 0;
             BindRooms();
         }
     }

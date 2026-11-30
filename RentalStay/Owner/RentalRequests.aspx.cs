@@ -12,10 +12,10 @@ namespace RentalStay.Owner
 
         // Public properties accessible directly in .aspx markup
         public string CurrentStatus { get; set; } = "All";
-        public int CountAll { get; set; } = 3;
-        public int CountPending { get; set; } = 1;
-        public int CountApproved { get; set; } = 1;
-        public int CountRejected { get; set; } = 1;
+        public int CountAll { get; set; } = 0;
+        public int CountPending { get; set; } = 0;
+        public int CountApproved { get; set; } = 0;
+        public int CountRejected { get; set; } = 0;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -37,82 +37,91 @@ namespace RentalStay.Owner
         }
 
         /// <summary>
-        /// Retrieves counts and filtered requests.
+        /// Retrieves dynamic counts and filtered rental requests strictly for the logged-in owner.
         /// </summary>
         private void LoadRequestsData(string statusFilter)
         {
+            int ownerId = Convert.ToInt32(Session["UserId"]);
+
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                // Fetch dynamic counts from SQL database
-                string countQuery = @"SELECT 
-                                        COUNT(*) AS TotalCount,
-                                        SUM(CASE WHEN BookingStatus = 'Pending' THEN 1 ELSE 0 END) AS PendingCount,
-                                        SUM(CASE WHEN BookingStatus = 'Approved' THEN 1 ELSE 0 END) AS ApprovedCount,
-                                        SUM(CASE WHEN BookingStatus = 'Rejected' THEN 1 ELSE 0 END) AS RejectedCount
-                                      FROM Bookings";
+                // Fetch dynamic counts for logged-in owner's rooms
+                string countQuery = @"
+                    SELECT 
+                        COUNT(*) AS TotalCount,
+                        SUM(CASE WHEN b.BookingStatus IN ('Pending', 'Upcoming') THEN 1 ELSE 0 END) AS PendingCount,
+                        SUM(CASE WHEN b.BookingStatus IN ('Approved', 'Ongoing', 'Completed') THEN 1 ELSE 0 END) AS ApprovedCount,
+                        SUM(CASE WHEN b.BookingStatus IN ('Rejected', 'Cancelled') THEN 1 ELSE 0 END) AS RejectedCount
+                    FROM Bookings b
+                    INNER JOIN Rooms r ON b.RoomId = r.RoomId
+                    WHERE r.OwnerId = @OwnerId";
 
-                try
+                using (SqlCommand cmdCount = new SqlCommand(countQuery, con))
                 {
-                    using (SqlCommand cmdCount = new SqlCommand(countQuery, con))
+                    cmdCount.Parameters.AddWithValue("@OwnerId", ownerId);
+                    con.Open();
+
+                    using (SqlDataReader reader = cmdCount.ExecuteReader())
                     {
-                        con.Open();
-                        using (SqlDataReader reader = cmdCount.ExecuteReader())
+                        if (reader.Read())
                         {
-                            if (reader.Read() && reader["TotalCount"] != DBNull.Value && Convert.ToInt32(reader["TotalCount"]) > 0)
-                            {
-                                CountAll = Convert.ToInt32(reader["TotalCount"]);
-                                CountPending = reader["PendingCount"] != DBNull.Value ? Convert.ToInt32(reader["PendingCount"]) : 0;
-                                CountApproved = reader["ApprovedCount"] != DBNull.Value ? Convert.ToInt32(reader["ApprovedCount"]) : 0;
-                                CountRejected = reader["RejectedCount"] != DBNull.Value ? Convert.ToInt32(reader["RejectedCount"]) : 0;
-                            }
+                            CountAll = reader["TotalCount"] != DBNull.Value ? Convert.ToInt32(reader["TotalCount"]) : 0;
+                            CountPending = reader["PendingCount"] != DBNull.Value ? Convert.ToInt32(reader["PendingCount"]) : 0;
+                            CountApproved = reader["ApprovedCount"] != DBNull.Value ? Convert.ToInt32(reader["ApprovedCount"]) : 0;
+                            CountRejected = reader["RejectedCount"] != DBNull.Value ? Convert.ToInt32(reader["RejectedCount"]) : 0;
                         }
                     }
                 }
-                catch
-                {
-                    // Fallback to default mock counts if table is empty
-                    CountAll = 3;
-                    CountPending = 1;
-                    CountApproved = 1;
-                    CountRejected = 1;
-                }
 
-                // Query records
-                string dataQuery = @"SELECT b.BookingId, b.RoomId, b.FullName, b.Email, b.Phone, 
-                                            b.MoveInDate, b.BookingStatus, ISNULL(b.CreatedAt, GETDATE()) AS CreatedAt,
-                                            r.Title AS RoomTitle,
-                                            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80' AS UserImage
-                                     FROM Bookings b
-                                     INNER JOIN Rooms r ON b.RoomId = r.RoomId";
+                // Query filtered rental requests for logged-in owner's rooms
+                string dataQuery = @"
+                    SELECT 
+                        b.BookingId, 
+                        b.RoomId, 
+                        ISNULL(b.FullName, ISNULL(u.FullName, 'Tenant')) AS FullName, 
+                        ISNULL(b.Email, ISNULL(u.Email, '')) AS Email, 
+                        ISNULL(b.Phone, ISNULL(u.Phone, '')) AS Phone, 
+                        ISNULL(b.MoveInDate, GETDATE()) AS MoveInDate, 
+                        ISNULL(b.BookingStatus, 'Pending') AS BookingStatus, 
+                        ISNULL(b.CreatedAt, GETDATE()) AS CreatedAt,
+                        r.Title AS RoomTitle,
+                        CASE 
+                            WHEN u.ProfileImage IS NOT NULL AND LTRIM(RTRIM(u.ProfileImage)) <> '' THEN u.ProfileImage
+                            ELSE 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'
+                        END AS UserImage
+                    FROM Bookings b
+                    INNER JOIN Rooms r ON b.RoomId = r.RoomId
+                    LEFT JOIN Users u ON b.UserId = u.UserId
+                    WHERE r.OwnerId = @OwnerId";
 
                 if (!statusFilter.Equals("All", StringComparison.OrdinalIgnoreCase))
                 {
-                    dataQuery += " WHERE b.BookingStatus = @Status";
+                    if (statusFilter.Equals("Pending", StringComparison.OrdinalIgnoreCase))
+                        dataQuery += " AND b.BookingStatus IN ('Pending', 'Upcoming')";
+                    else if (statusFilter.Equals("Approved", StringComparison.OrdinalIgnoreCase))
+                        dataQuery += " AND b.BookingStatus IN ('Approved', 'Ongoing', 'Completed')";
+                    else if (statusFilter.Equals("Rejected", StringComparison.OrdinalIgnoreCase))
+                        dataQuery += " AND b.BookingStatus IN ('Rejected', 'Cancelled')";
+                    else
+                        dataQuery += " AND b.BookingStatus = @Status";
                 }
+
                 dataQuery += " ORDER BY b.BookingId DESC";
 
                 using (SqlDataAdapter da = new SqlDataAdapter(dataQuery, con))
                 {
-                    if (!statusFilter.Equals("All", StringComparison.OrdinalIgnoreCase))
+                    da.SelectCommand.Parameters.AddWithValue("@OwnerId", ownerId);
+
+                    if (!statusFilter.Equals("All", StringComparison.OrdinalIgnoreCase) &&
+                        !statusFilter.Equals("Pending", StringComparison.OrdinalIgnoreCase) &&
+                        !statusFilter.Equals("Approved", StringComparison.OrdinalIgnoreCase) &&
+                        !statusFilter.Equals("Rejected", StringComparison.OrdinalIgnoreCase))
                     {
                         da.SelectCommand.Parameters.AddWithValue("@Status", statusFilter);
                     }
 
                     DataTable dt = new DataTable();
-                    try
-                    {
-                        da.Fill(dt);
-                    }
-                    catch
-                    {
-                        // Ignore query exceptions and fall back to demo table
-                    }
-
-                    // Populate matching demo data if database table is empty
-                    if (dt.Rows.Count == 0)
-                    {
-                        dt = GetDemoRequestsDataTable(statusFilter);
-                    }
+                    da.Fill(dt);
 
                     if (dt.Rows.Count > 0)
                     {
@@ -128,50 +137,6 @@ namespace RentalStay.Owner
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// Supplies fallback records matching Figma values for any selected tab.
-        /// </summary>
-        private DataTable GetDemoRequestsDataTable(string filter)
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("BookingId", typeof(int));
-            dt.Columns.Add("RoomId", typeof(int));
-            dt.Columns.Add("FullName", typeof(string));
-            dt.Columns.Add("Email", typeof(string));
-            dt.Columns.Add("Phone", typeof(string));
-            dt.Columns.Add("MoveInDate", typeof(DateTime));
-            dt.Columns.Add("BookingStatus", typeof(string));
-            dt.Columns.Add("CreatedAt", typeof(DateTime));
-            dt.Columns.Add("RoomTitle", typeof(string));
-            dt.Columns.Add("UserImage", typeof(string));
-
-            // Demo records
-            var row1 = new object[] { 1, 1, "Amit Verma", "amit.verma@example.com", "+91 91234 56789", DateTime.Parse("2024-05-28"), "Pending", DateTime.Parse("2024-05-22"), "Single Room #203", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" };
-            var row2 = new object[] { 2, 2, "Neha Singh", "neha.singh@example.com", "+91 99876 54321", DateTime.Parse("2024-06-01"), "Approved", DateTime.Parse("2024-05-20"), "Premium Room #302", "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" };
-            var row3 = new object[] { 3, 3, "Rahul Das", "rahul.das@example.com", "+91 98712 34567", DateTime.Parse("2024-05-25"), "Rejected", DateTime.Parse("2024-05-18"), "Deluxe Room #102", "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80" };
-
-            if (filter.Equals("All", StringComparison.OrdinalIgnoreCase))
-            {
-                dt.Rows.Add(row1);
-                dt.Rows.Add(row2);
-                dt.Rows.Add(row3);
-            }
-            else if (filter.Equals("Pending", StringComparison.OrdinalIgnoreCase))
-            {
-                dt.Rows.Add(row1);
-            }
-            else if (filter.Equals("Approved", StringComparison.OrdinalIgnoreCase))
-            {
-                dt.Rows.Add(row2);
-            }
-            else if (filter.Equals("Rejected", StringComparison.OrdinalIgnoreCase))
-            {
-                dt.Rows.Add(row3);
-            }
-
-            return dt;
         }
 
         protected void rptRentalRequests_ItemCommand(object source, RepeaterCommandEventArgs e)
@@ -190,15 +155,37 @@ namespace RentalStay.Owner
             Response.Redirect("~/Owner/RentalRequests.aspx?status=" + CurrentStatus);
         }
 
+        /// <summary>
+        /// Updates booking status strictly for bookings on the logged-in owner's rooms.
+        /// </summary>
         private void UpdateBookingStatus(int bookingId, string newStatus)
         {
+            int ownerId = Convert.ToInt32(Session["UserId"]);
+
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = "UPDATE Bookings SET BookingStatus = @Status WHERE BookingId = @BookingId";
+                string query = @"
+                    UPDATE b
+                    SET b.BookingStatus = @Status
+                    FROM Bookings b
+                    INNER JOIN Rooms r ON b.RoomId = r.RoomId
+                    WHERE b.BookingId = @BookingId AND r.OwnerId = @OwnerId;";
+
+                if (newStatus == "Approved")
+                {
+                    query += @"
+                    UPDATE r
+                    SET r.Status = 'Occupied'
+                    FROM Rooms r
+                    INNER JOIN Bookings b ON r.RoomId = b.RoomId
+                    WHERE b.BookingId = @BookingId AND r.OwnerId = @OwnerId;";
+                }
+
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Status", newStatus);
                     cmd.Parameters.AddWithValue("@BookingId", bookingId);
+                    cmd.Parameters.AddWithValue("@OwnerId", ownerId);
                     con.Open();
                     cmd.ExecuteNonQuery();
                 }
@@ -218,8 +205,11 @@ namespace RentalStay.Owner
             switch (status.ToLower())
             {
                 case "approved":
+                case "ongoing":
+                case "completed":
                     return "status-banner-approved";
                 case "rejected":
+                case "cancelled":
                     return "status-banner-rejected";
                 default:
                     return "status-banner-pending";

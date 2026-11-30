@@ -6,33 +6,53 @@ namespace RentalStay
 {
     public partial class BookRoom : System.Web.UI.Page
     {
-        string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
+        private readonly string connStr = ConfigurationManager.ConnectionStrings["RentalStayConn"].ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["UserId"] == null)
+            {
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
+
+            if (Request.QueryString["RoomId"] == null || !int.TryParse(Request.QueryString["RoomId"], out int roomId))
+            {
+                Response.Redirect("~/RoomListing.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
-                // Verify user session authentication
-                if (Session["UserId"] == null)
-                {
-                    Response.Redirect("Login.aspx");
-                    return;
-                }
-
-                int roomId = 1;
-                if (Request.QueryString["roomId"] != null && int.TryParse(Request.QueryString["roomId"], out int rId))
-                {
-                    roomId = rId;
-                }
-
-                lnkBackToRoom.NavigateUrl = "RoomDetails.aspx?id=" + roomId;
-                txtMoveInDate.Text = DateTime.Now.AddDays(7).ToString("yyyy-MM-dd");
-
-                // Auto-fill logged in user's profile information
-                if (Session["FullName"] != null) txtFullName.Text = Session["FullName"].ToString();
-                if (Session["Email"] != null) txtEmail.Text = Session["Email"].ToString();
-
+                txtCheckInDate.Text = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+                lnkBackDetails.NavigateUrl = "RoomDetails.aspx?RoomId=" + roomId;
+                LoadUserDetails();
                 LoadRoomSummary(roomId);
+            }
+        }
+
+        private void LoadUserDetails()
+        {
+            int userId = Convert.ToInt32(Session["UserId"]);
+
+            using (SqlConnection con = new SqlConnection(connStr))
+            {
+                string query = "SELECT FullName, Email, Phone FROM Users WHERE UserId = @UserId";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    con.Open();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            txtTenantName.Text = reader["FullName"].ToString();
+                            txtTenantPhone.Text = reader["Phone"] != DBNull.Value ? reader["Phone"].ToString() : "";
+                            ViewState["TenantEmail"] = reader["Email"] != DBNull.Value ? reader["Email"].ToString() : "";
+                        }
+                    }
+                }
             }
         }
 
@@ -40,13 +60,7 @@ namespace RentalStay
         {
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT r.Title, r.City, r.Address, r.PricePerNight, 
-                                        ISNULL(r.ImageUrl, 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=600&q=80') AS ImageUrl,
-                                        u.FullName AS OwnerName, u.Email AS OwnerEmail, u.Phone AS OwnerPhone
-                                 FROM Rooms r
-                                 LEFT JOIN Users u ON r.OwnerId = u.UserId
-                                 WHERE r.RoomId = @RoomId";
-
+                string query = "SELECT Title, City, Address, PricePerNight, SecurityDeposit, ImageUrl FROM Rooms WHERE RoomId = @RoomId AND Status = 'Approved'";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@RoomId", roomId);
@@ -57,69 +71,113 @@ namespace RentalStay
                         if (reader.Read())
                         {
                             lblRoomTitle.Text = reader["Title"].ToString();
-                            lblPrice.Text = Convert.ToDecimal(reader["PricePerNight"]).ToString("N0");
-                            lblRoomLocation.Text = $"{reader["Address"]}, {reader["City"]}";
-                            imgRoomThumb.ImageUrl = ResolveUrl(reader["ImageUrl"].ToString());
+                            lblRoomLocation.Text = reader["Address"].ToString() + ", " + reader["City"].ToString();
 
-                            if (reader["OwnerName"] != DBNull.Value) lblOwnerName.Text = reader["OwnerName"].ToString();
-                            if (reader["OwnerEmail"] != DBNull.Value) lblOwnerEmail.Text = reader["OwnerEmail"].ToString();
-                            if (reader["OwnerPhone"] != DBNull.Value) lblOwnerPhone.Text = reader["OwnerPhone"].ToString();
+                            decimal rent = Convert.ToDecimal(reader["PricePerNight"]);
+                            decimal deposit = reader["SecurityDeposit"] != DBNull.Value
+                                ? Convert.ToDecimal(reader["SecurityDeposit"])
+                                : 0;
+
+                            ViewState["MonthlyRent"] = rent;
+                            ViewState["SecurityDeposit"] = deposit;
+
+                            lblMonthlyRent.Text = rent.ToString("N0");
+                            lblSecurityDeposit.Text = deposit.ToString("N0");
+
+                            string imgUrl = reader["ImageUrl"] != DBNull.Value ? reader["ImageUrl"].ToString() : "";
+                            if (!string.IsNullOrEmpty(imgUrl))
+                            {
+                                imgRoomThumb.ImageUrl = ResolveUrl(imgUrl);
+                            }
+
+                            CalculateSummary();
                         }
                         else
                         {
-                            // Fallback default mock values
-                            lblRoomTitle.Text = "Spacious Single Room";
-                            lblPrice.Text = "12,000";
-                            lblRoomLocation.Text = "Koramangala 4th Block, Bangalore";
-                            imgRoomThumb.ImageUrl = "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=600&q=80";
+                            Response.Redirect("~/RoomListing.aspx");
                         }
                     }
                 }
             }
         }
 
-        protected void btnSubmitBooking_Click(object sender, EventArgs e)
+        private void CalculateSummary()
         {
-            // Validate server-side before saving to database
-            if (!Page.IsValid)
+            decimal rent = ViewState["MonthlyRent"] != null ? Convert.ToDecimal(ViewState["MonthlyRent"]) : 0;
+            decimal deposit = ViewState["SecurityDeposit"] != null ? Convert.ToDecimal(ViewState["SecurityDeposit"]) : 0;
+            int months = Convert.ToInt32(ddlDuration.SelectedValue);
+
+            lblMonthsCount.Text = months.ToString();
+            lblTotalPayable.Text = (rent + deposit).ToString("N0");
+        }
+
+        protected void ddlDuration_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            CalculateSummary();
+        }
+
+        // Insert booking request matching Bookings table columns
+        protected void btnConfirmBooking_Click(object sender, EventArgs e)
+        {
+            try
             {
-                return;
-            }
+                int userId = Convert.ToInt32(Session["UserId"]);
+                int roomId = Convert.ToInt32(Request.QueryString["RoomId"]);
+                DateTime moveInDate = Convert.ToDateTime(txtCheckInDate.Text);
+                string fullName = txtTenantName.Text.Trim();
+                string email = ViewState["TenantEmail"] != null ? ViewState["TenantEmail"].ToString() : "";
+                string phone = txtTenantPhone.Text.Trim();
 
-            int roomId = 1;
-            if (Request.QueryString["roomId"] != null)
-            {
-                int.TryParse(Request.QueryString["roomId"], out roomId);
-            }
-
-            int userId = Session["UserId"] != null ? Convert.ToInt32(Session["UserId"]) : 1;
-
-            using (SqlConnection con = new SqlConnection(connStr))
-            {
-                string insertQuery = @"INSERT INTO Bookings (RoomId, UserId, FullName, Email, Phone, Occupation, MoveInDate, Duration, Occupants, HasPets, Message, BookingStatus)
-                                       VALUES (@RoomId, @UserId, @FullName, @Email, @Phone, @Occupation, @MoveInDate, @Duration, @Occupants, @HasPets, @Message, 'Pending')";
-
-                using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                if (moveInDate < DateTime.Today)
                 {
-                    cmd.Parameters.AddWithValue("@RoomId", roomId);
-                    cmd.Parameters.AddWithValue("@UserId", userId);
-                    cmd.Parameters.AddWithValue("@FullName", txtFullName.Text.Trim());
-                    cmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
-                    cmd.Parameters.AddWithValue("@Phone", txtPhone.Text.Trim());
-                    cmd.Parameters.AddWithValue("@Occupation", txtOccupation.Text.Trim());
-                    cmd.Parameters.AddWithValue("@MoveInDate", Convert.ToDateTime(txtMoveInDate.Text));
-                    cmd.Parameters.AddWithValue("@Duration", ddlDuration.SelectedValue);
-                    cmd.Parameters.AddWithValue("@Occupants", Convert.ToInt32(txtOccupants.Text.Trim()));
-                    cmd.Parameters.AddWithValue("@HasPets", ddlPets.SelectedValue);
-                    cmd.Parameters.AddWithValue("@Message", txtMessage.Text.Trim());
-
-                    con.Open();
-                    cmd.ExecuteNonQuery();
+                    pnlError.Visible = true;
+                    lblError.Text = "Check-in date cannot be in the past.";
+                    return;
                 }
-            }
 
-            // Redirect user to MyBookings page upon successful submission
-            Response.Redirect("MyBookings.aspx?status=success");
+                using (SqlConnection con = new SqlConnection(connStr))
+                {
+                    con.Open();
+
+                    string checkQuery = "SELECT COUNT(*) FROM Bookings WHERE UserId = @UserId AND RoomId = @RoomId AND BookingStatus IN ('Pending', 'Upcoming', 'Approved', 'Ongoing')";
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                    {
+                        checkCmd.Parameters.AddWithValue("@UserId", userId);
+                        checkCmd.Parameters.AddWithValue("@RoomId", roomId);
+
+                        int existingCount = (int)checkCmd.ExecuteScalar();
+                        if (existingCount > 0)
+                        {
+                            pnlError.Visible = true;
+                            lblError.Text = "You already have an active or pending booking request for this room.";
+                            return;
+                        }
+                    }
+
+                    string insertQuery = @"
+                        INSERT INTO Bookings (RoomId, UserId, FullName, Email, Phone, MoveInDate, BookingStatus, CreatedAt)
+                        VALUES (@RoomId, @UserId, @FullName, @Email, @Phone, @MoveInDate, 'Pending', GETDATE())";
+
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@RoomId", roomId);
+                        cmd.Parameters.AddWithValue("@UserId", userId);
+                        cmd.Parameters.AddWithValue("@FullName", fullName);
+                        cmd.Parameters.AddWithValue("@Email", email);
+                        cmd.Parameters.AddWithValue("@Phone", phone);
+                        cmd.Parameters.AddWithValue("@MoveInDate", moveInDate);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                Response.Redirect("~/MyBookings.aspx");
+            }
+            catch (Exception ex)
+            {
+                pnlError.Visible = true;
+                lblError.Text = "Unable to submit booking request: " + ex.Message;
+            }
         }
     }
 }

@@ -3,495 +3,344 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .listing-container {
-            max-width: 1240px;
-            margin: 30px auto;
+            max-width: 1200px;
+            margin: 36px auto 60px auto;
             padding: 0 20px;
         }
 
-        .listing-header h1 {
-            font-size: 28px;
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 26px;
             font-weight: 800;
             color: #0f172a;
-            margin-bottom: 20px;
+            margin-bottom: 6px;
         }
 
-        /* Top Horizontal Search Bar */
-        .top-search-panel {
+        .page-header p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        /* Filter Bar Card */
+        .filter-card {
             background: #ffffff;
+            border: 1px solid var(--border, #e2e8f0);
             border-radius: 16px;
-            border: 1px solid var(--border);
-            padding: 16px 20px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-            margin-bottom: 35px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
         }
 
-        .top-search-group {
-            flex: 1;
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-group {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 6px;
         }
 
-        .top-search-group label {
-            font-size: 11px;
+        .filter-group label {
+            font-size: 12px;
             font-weight: 700;
             color: #475569;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
 
-        .top-search-input-box {
+        .filter-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+        }
+
+        .filter-control:focus {
+            border-color: var(--primary, #196f3d);
+        }
+
+        .filter-actions {
             display: flex;
-            align-items: center;
             gap: 8px;
         }
 
-        .top-search-input-box i {
-            color: #94a3b8;
-            font-size: 14px;
-        }
-
-        .top-search-input-box input, 
-        .top-search-input-box select {
-            width: 100%;
-            border: none;
-            outline: none;
-            font-size: 13px;
-            font-weight: 500;
-            color: #1e293b;
-            background: transparent;
-        }
-
-        .top-search-divider {
-            width: 1px;
-            height: 38px;
-            background-color: var(--border);
-        }
-
-        .btn-search-main {
-            background-color: var(--primary);
+        .btn-filter {
+            padding: 10px 20px;
+            background: var(--primary, #196f3d);
             color: #ffffff;
             border: none;
-            border-radius: 10px;
-            padding: 12px 28px;
-            font-size: 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-filter:hover {
+            background: var(--primary-dark, #145a32);
+        }
+
+        .btn-reset {
+            padding: 10px 16px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s;
         }
 
-        .btn-search-main:hover {
-            background-color: var(--primary-dark);
+        .btn-reset:hover {
+            background: #e2e8f0;
         }
 
-        /* Two-Column Grid Layout */
-        .listing-layout {
-            display: grid;
-            grid-template-columns: 260px 1fr;
-            gap: 30px;
-            align-items: start;
-        }
-
-        /* Left Filter Sidebar */
-        .filter-sidebar {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            padding: 24px;
-        }
-
-        .filter-top-bar {
+        /* Results Bar */
+        .results-meta {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .filter-top-bar h3 {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .btn-clear-filter {
-            font-size: 12px;
-            color: var(--primary);
-            text-decoration: none;
+            margin-bottom: 18px;
+            font-size: 14px;
             font-weight: 600;
+            color: #475569;
         }
 
-        .filter-section {
-            margin-bottom: 22px;
+        /* Rooms Grid */
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
         }
 
-        .filter-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: #1e293b;
-            margin-bottom: 12px;
-        }
-
-        .filter-checkbox-list {
+        .room-card {
+            background: #ffffff;
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s;
             display: flex;
             flex-direction: column;
-            gap: 10px;
         }
 
-        .filter-check-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            color: #475569;
-            cursor: pointer;
+        .room-card:hover {
+            transform: translateY(-4px);
         }
 
-        .filter-check-item input[type="checkbox"],
-        .filter-check-item input[type="radio"] {
-            accent-color: var(--primary);
-            cursor: pointer;
-            width: 15px;
-            height: 15px;
-        }
-
-        /* Right Room Cards List */
-        .results-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .results-count {
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .results-count b {
-            color: #0f172a;
-        }
-
-        .sort-select {
-            padding: 6px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            font-size: 12px;
-            color: #475569;
-            outline: none;
-            background: #ffffff;
-        }
-
-        .room-horizontal-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            overflow: hidden;
-            display: flex;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .room-horizontal-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-        }
-
-        .card-img-side {
+        .room-img-wrap {
             position: relative;
-            width: 250px;
-            min-width: 250px;
-            height: 195px;
+            height: 205px;
+            width: 100%;
         }
 
-        .card-img-side img {
+        .room-img-wrap img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .badge-popular {
+        .room-type-badge {
             position: absolute;
             top: 12px;
             left: 12px;
-            background: var(--primary);
+            background: rgba(15, 23, 42, 0.8);
             color: #ffffff;
-            font-size: 9px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 12px;
-            text-transform: uppercase;
-        }
-
-        .card-fav-btn {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #64748b;
-            cursor: pointer;
-            border: none;
-        }
-
-        .card-body-side {
-            flex: 1;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .card-main-info h3 {
-            font-size: 17px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 4px;
-        }
-
-        .card-location {
-            font-size: 12px;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            margin-bottom: 12px;
-        }
-
-        .card-specs {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-size: 12px;
-            color: #64748b;
-            margin-bottom: 12px;
-        }
-
-        .card-specs span {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .amenities-pills {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .amenity-pill {
-            background-color: #f1f5f9;
-            color: #475569;
             font-size: 11px;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 6px;
         }
 
-        .card-price-action {
+        .room-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .room-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .room-location {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .room-desc {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.45;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .room-footer {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 14px;
             padding-top: 14px;
-            border-top: 1px solid #f8fafc;
+            border-top: 1px solid #f1f5f9;
         }
 
-        .price-text {
-            font-size: 20px;
+        .room-price {
+            font-size: 17px;
             font-weight: 800;
-            color: #0f172a;
+            color: var(--primary, #196f3d);
         }
 
-        .price-text small {
+        .room-price span {
             font-size: 12px;
             font-weight: 500;
-            color: #94a3b8;
+            color: #64748b;
         }
 
-        .btn-view-details {
-            background: var(--primary);
-            color: #ffffff;
+        .btn-view-room {
             text-decoration: none;
-            padding: 9px 20px;
+            background: var(--primary-soft, #eafaf1);
+            color: var(--primary, #196f3d);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 8px 14px;
             border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            display: inline-block;
-            transition: background 0.2s;
+            transition: background 0.2s, color 0.2s;
         }
 
-        .btn-view-details:hover {
-            background: var(--primary-dark);
+        .btn-view-room:hover {
+            background: var(--primary, #196f3d);
+            color: #ffffff;
+        }
+
+        .empty-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 48px 20px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 992px) {
+            .filter-grid { grid-template-columns: 1fr 1fr; }
+            .rooms-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .filter-grid { grid-template-columns: 1fr; }
+            .rooms-grid { grid-template-columns: 1fr; }
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="listing-container">
-        
-        <div class="listing-header">
-            <h1>Find Your Perfect Room</h1>
+        <div class="page-header">
+            <h1>Browse Available Rooms</h1>
+            <p>Explore admin-verified PGs, private rooms, and rental apartments.</p>
         </div>
 
-        <!-- Top Search Box -->
-        <div class="top-search-panel">
-            <div class="top-search-group">
-                <label>Location</label>
-                <div class="top-search-input-box">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <asp:TextBox ID="txtSearchLocation" runat="server" placeholder="Bangalore"></asp:TextBox>
+        <!-- Search & Filter Bar -->
+        <div class="filter-card">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Search Keyword</label>
+                    <asp:TextBox ID="txtSearch" runat="server" CssClass="filter-control" placeholder="Search by room title, area, or description..."></asp:TextBox>
                 </div>
-            </div>
 
-            <div class="top-search-divider"></div>
-
-            <div class="top-search-group">
-                <label>Move-In Date</label>
-                <div class="top-search-input-box">
-                    <i class="fa-regular fa-calendar"></i>
-                    <asp:TextBox ID="txtMoveDate" runat="server" TextMode="Date"></asp:TextBox>
-                </div>
-            </div>
-
-            <div class="top-search-divider"></div>
-
-            <div class="top-search-group">
-                <label>Room Type</label>
-                <div class="top-search-input-box">
-                    <asp:DropDownList ID="ddlRoomType" runat="server">
-                        <asp:ListItem Text="Any" Value=""></asp:ListItem>
-                        <asp:ListItem Text="Single Room" Value="Single"></asp:ListItem>
-                        <asp:ListItem Text="Shared Room" Value="Shared"></asp:ListItem>
-                        <asp:ListItem Text="Studio Room" Value="Studio"></asp:ListItem>
+                <div class="filter-group">
+                    <label>City</label>
+                    <asp:DropDownList ID="ddlCity" runat="server" CssClass="filter-control">
+                        <asp:ListItem Text="All Cities" Value=""></asp:ListItem>
                     </asp:DropDownList>
                 </div>
-            </div>
 
-            <div class="top-search-divider"></div>
-
-            <div class="top-search-group">
-                <label>Price Range</label>
-                <div class="top-search-input-box">
-                    <asp:DropDownList ID="ddlPriceRange" runat="server">
-                        <asp:ListItem Text="Any Price" Value=""></asp:ListItem>
-                        <asp:ListItem Text="₹0 - ₹10,000" Value="0-10000"></asp:ListItem>
-                        <asp:ListItem Text="₹10,000 - ₹15,000" Value="10000-15000"></asp:ListItem>
-                        <asp:ListItem Text="₹15,000 - ₹25,000" Value="15000-25000"></asp:ListItem>
+                <div class="filter-group">
+                    <label>Room Type</label>
+                    <asp:DropDownList ID="ddlRoomType" runat="server" CssClass="filter-control">
+                        <asp:ListItem Text="All Types" Value=""></asp:ListItem>
+                        <asp:ListItem Text="Private Room" Value="Private Room"></asp:ListItem>
+                        <asp:ListItem Text="Shared Room" Value="Shared Room"></asp:ListItem>
+                        <asp:ListItem Text="PG" Value="PG"></asp:ListItem>
+                        <asp:ListItem Text="1 BHK" Value="1 BHK"></asp:ListItem>
+                        <asp:ListItem Text="2 BHK" Value="2 BHK"></asp:ListItem>
                     </asp:DropDownList>
                 </div>
-            </div>
 
-            <asp:Button ID="btnSearchRooms" runat="server" Text="Search" CssClass="btn-search-main" OnClick="btnSearchRooms_Click" />
+                <div class="filter-group">
+                    <label>Max Monthly Rent</label>
+                    <asp:DropDownList ID="ddlMaxBudget" runat="server" CssClass="filter-control">
+                        <asp:ListItem Text="Any Budget" Value="0"></asp:ListItem>
+                        <asp:ListItem Text="Up to ₹5,000" Value="5000"></asp:ListItem>
+                        <asp:ListItem Text="Up to ₹10,000" Value="10000"></asp:ListItem>
+                        <asp:ListItem Text="Up to ₹15,000" Value="15000"></asp:ListItem>
+                        <asp:ListItem Text="Up to ₹25,000" Value="25000"></asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+
+                <div class="filter-actions">
+                    <asp:Button ID="btnFilter" runat="server" Text="Search" CssClass="btn-filter" OnClick="btnFilter_Click" />
+                    <asp:Button ID="btnReset" runat="server" Text="Reset" CssClass="btn-reset" OnClick="btnReset_Click" CausesValidation="false" />
+                </div>
+            </div>
         </div>
 
-        <!-- 2 Column Layout: Sidebar + List -->
-        <div class="listing-layout">
-            
-            <!-- Left Filter Sidebar -->
-            <aside class="filter-sidebar">
-                <div class="filter-top-bar">
-                    <h3>Filters</h3>
-                    <asp:LinkButton ID="btnClearAll" runat="server" CssClass="btn-clear-filter" OnClick="btnClearAll_Click">Clear All</asp:LinkButton>
-                </div>
+        <!-- Results Count -->
+        <div class="results-meta">
+            <span>Showing <asp:Label ID="lblRoomCount" runat="server" Text="0"></asp:Label> verified properties</span>
+        </div>
 
-                <div class="filter-section">
-                    <div class="filter-title">Location</div>
-                    <div class="filter-checkbox-list">
-                        <label class="filter-check-item"><asp:CheckBox ID="chkKoramangala" runat="server" AutoPostBack="true" OnCheckedChanged="FilterChanged" /> Koramangala</label>
-                        <label class="filter-check-item"><asp:CheckBox ID="chkHSR" runat="server" AutoPostBack="true" OnCheckedChanged="FilterChanged" /> HSR Layout</label>
-                        <label class="filter-check-item"><asp:CheckBox ID="chkIndiranagar" runat="server" AutoPostBack="true" OnCheckedChanged="FilterChanged" /> Indiranagar</label>
-                        <label class="filter-check-item"><asp:CheckBox ID="chkBTM" runat="server" AutoPostBack="true" OnCheckedChanged="FilterChanged" /> BTM Layout</label>
-                        <label class="filter-check-item"><asp:CheckBox ID="chkWhitefield" runat="server" AutoPostBack="true" OnCheckedChanged="FilterChanged" /> Whitefield</label>
-                    </div>
-                </div>
-
-                <div class="filter-section">
-                    <div class="filter-title">Room Type</div>
-                    <div class="filter-checkbox-list">
-                        <label class="filter-check-item"><input type="radio" name="rbRoomType" checked /> Single Room</label>
-                        <label class="filter-check-item"><input type="radio" name="rbRoomType" /> Shared Room</label>
-                        <label class="filter-check-item"><input type="radio" name="rbRoomType" /> Studio Room</label>
-                        <label class="filter-check-item"><input type="radio" name="rbRoomType" /> PG / Hostel</label>
-                    </div>
-                </div>
-
-                <div class="filter-section">
-                    <div class="filter-title">Amenities</div>
-                    <div class="filter-checkbox-list">
-                        <label class="filter-check-item"><input type="checkbox" checked /> Wi-Fi</label>
-                        <label class="filter-check-item"><input type="checkbox" checked /> AC</label>
-                        <label class="filter-check-item"><input type="checkbox" /> Parking</label>
-                        <label class="filter-check-item"><input type="checkbox" /> Food Included</label>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Right Room Cards List -->
-            <main>
-                <div class="results-bar">
-                    <div class="results-count">
-                        Showing <asp:Label ID="lblResultCount" runat="server" Font-Bold="true" Text="0"></asp:Label> results
-                    </div>
-                    <div>
-                        <asp:DropDownList ID="ddlSortBy" runat="server" CssClass="sort-select" AutoPostBack="true" OnSelectedIndexChanged="ddlSortBy_SelectedIndexChanged">
-                            <asp:ListItem Text="Sort by: Popular" Value="Popular"></asp:ListItem>
-                            <asp:ListItem Text="Price: Low to High" Value="PriceLow"></asp:ListItem>
-                            <asp:ListItem Text="Price: High to Low" Value="PriceHigh"></asp:ListItem>
-                        </asp:DropDownList>
-                    </div>
-                </div>
-
-                <!-- ADO.NET Repeater List -->
-                <asp:Repeater ID="rptRoomList" runat="server">
-                    <ItemTemplate>
-                        <div class="room-horizontal-card">
-                            <div class="card-img-side">
-                                <img src='<%# ResolveUrl(Eval("ImageUrl").ToString()) %>' alt='<%# Eval("Title") %>' />
-                                <span class="badge-popular">MOST POPULAR</span>
-                                <button type="button" class="card-fav-btn"><i class="fa-regular fa-heart"></i></button>
+        <!-- Dynamic Rooms Grid -->
+        <div class="rooms-grid">
+            <asp:Repeater ID="rptRooms" runat="server">
+                <ItemTemplate>
+                    <div class="room-card">
+                        <div class="room-img-wrap">
+                            <img src='<%# ResolveUrl(string.IsNullOrEmpty(Eval("ImageUrl")?.ToString()) ? "~/Images/default-room.jpg" : Eval("ImageUrl").ToString()) %>' alt="Room Image" />
+                            <span class="room-type-badge"><%# Eval("RoomType") %></span>
+                        </div>
+                        <div class="room-body">
+                            <div class="room-title"><%# Eval("Title") %></div>
+                            <div class="room-location">
+                                <i class="fa-solid fa-location-dot" style="color: #196f3d;"></i>
+                                <%# Eval("Address") %>, <%# Eval("City") %>
                             </div>
-                            <div class="card-body-side">
-                                <div class="card-main-info">
-                                    <h3><%# Eval("Title") %></h3>
-                                    <div class="card-location">
-                                        <i class="fa-solid fa-location-dot"></i> <%# Eval("City") %>, <%# Eval("Address") %>
-                                    </div>
-                                    <div class="card-specs">
-                                        <span><i class="fa-solid fa-bed"></i> 1 Bed</span>
-                                        <span><i class="fa-solid fa-bath"></i> 1 Bath</span>
-                                        <span><i class="fa-solid fa-vector-square"></i> 120 sq.ft</span>
-                                        <span><i class="fa-solid fa-stairs"></i> 2nd Floor</span>
-                                    </div>
-                                    <div class="amenities-pills">
-                                        <span class="amenity-pill">Wi-Fi</span>
-                                        <span class="amenity-pill">AC</span>
-                                        <span class="amenity-pill">Parking</span>
-                                    </div>
-                                </div>
-
-                                <div class="card-price-action">
-                                    <div class="price-text">
-                                        &#8377;<%# Eval("PricePerNight", "{0:N0}") %> <small>/ month</small>
-                                    </div>
-                                    <a href='<%# "RoomDetails.aspx?id=" + Eval("RoomId") %>' class="btn-view-details">View Details</a>
-                                </div>
+                            <div class="room-desc"><%# Eval("Description") %></div>
+                            <div class="room-footer">
+                                <div class="room-price">₹<%# Eval("RentAmount", "{0:N0}") %> <span>/ month</span></div>
+                                <a href='RoomDetails.aspx?RoomId=<%# Eval("RoomId") %>' class="btn-view-room">View Details</a>
                             </div>
                         </div>
-                    </ItemTemplate>
-                </asp:Repeater>
-            </main>
-
+                    </div>
+                </ItemTemplate>
+            </asp:Repeater>
         </div>
+
+        <asp:Panel ID="pnlNoRooms" runat="server" Visible="false" CssClass="empty-box">
+            <i class="fa-solid fa-house-circle-xmark" style="font-size: 32px; color: #94a3b8; margin-bottom: 12px;"></i>
+            <h3 style="font-size: 18px; color: #0f172a; margin-bottom: 6px;">No Rooms Found</h3>
+            <p style="font-size: 14px;">Try adjusting your city, budget, or keyword filters to see more results.</p>
+        </asp:Panel>
     </div>
 </asp:Content>
